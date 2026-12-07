@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L25 Web &amp; Mobile Privacy · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html" aria-current="page" class="on"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a><ol class="subs"><li><a href="#privacy-foundations">Privacy foundations</a></li><li><a href="#web-tracking">Web tracking</a></li><li><a href="#browser-fingerprinting">Browser fingerprinting</a></li><li><a href="#browser-privacy-signals-and-private-browsing">Browser privacy signals and private browsing</a></li><li><a href="#mobile-tracking">Mobile tracking</a></li><li><a href="#analyzing-app-behavior">Analyzing app behavior</a></li><li><a href="#privacy-policies">Privacy policies</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 25</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l25" data-lec="25">
+<header><span class="num">Lecture 25</span><h2>Web &amp; Mobile Privacy</h2><p class="sub">Privacy vs security, data processing and identifiers, privacy models (k-anonymity, differential privacy), referrer leakage, cookie tracking, respawning, pixels, fingerprinting, defenses (DNT, GPC, private browsing), mobile identifiers and SDKs, location tracking, static/dynamic taint analysis, privacy policies (PolicyLint, PoliCheck).</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Explain referrer leakage and describe how information sent to web servers can expose private data.</li>
+<li>Describe cookie-based tracking, including first-party, third-party, and persistent identifiers.</li>
+<li>Explain stateless tracking and browser fingerprinting.</li>
+<li>Describe tracking defenses and their limitations.</li>
+<li>Explain what Do Not Track provides versus common expectations.</li>
+<li>Describe mobile location tracking and its privacy risks.</li>
+<li>Compare and contrast static and dynamic app analysis.</li>
+<li>Describe how permissions and privacy policies help protect privacy, including their limitations.</li>
+</ul></div>
+
+<h3 id="privacy-foundations">Privacy foundations</h3>
+<div class="def"><b>Security vs privacy:</b> security risks concern unauthorized access, modification or disruption; <b>privacy risks concern how collecting, using or sharing data affects people, even when processing is authorized</b>. A system can satisfy CIA and still harm privacy: it collects too much, combines records across contexts, reuses data for unexpected purposes or shares it with unexpected recipients. Privacy also covers what is collected, who receives it and how long it is kept.</div>
+<ul>
+<li><b>Data processing:</b> collection → combination (joining records across sites/apps) → use and sharing (profiling, selling) → retention (databases, backups; GDPR right to be forgotten).</li>
+<li><b>Risks:</b> <b>identification</b> (connect a record to a person), <b>linkability</b> (same tracker ID on shop and news site), <b>inference</b> (overnight locations → home address).</li>
+<li><b>Data minimization:</b> only the detail needed, purpose-specific identifiers, limited recipients, delete when unneeded (a city, not coordinates).</li>
+<li><b>Privacy threat modeling:</b> follow the data (collected, stored, combined, sent to whom); identify linkage/identification/exposure threats, including authorized uses; weigh harm (profiling, exposure, loss of control). <b>LINDDUN</b> applies privacy threat categories to data flows.</li>
+</ul>
+<table class="t">
+<tr><th>Identifier</th><th>Examples</th><th>Implication</th></tr>
+<tr><td><b>Direct</b></td><td>name, email, account number</td><td>Identifies directly or via lookup</td></tr>
+<tr><td><b>Assigned pseudonym</b></td><td>random cookie ID, app installation ID</td><td>Links activity under an alias that may later connect to a person</td></tr>
+<tr><td><b>Derived</b></td><td>deterministic hash of an email</td><td>Matches across datasets; guessable if inputs known</td></tr>
+<tr><td><b>Quasi-identifiers</b></td><td>age, ZIP, occupation</td><td>Combined, can identify someone</td></tr>
+</table>
+<p><b>Lifetime/scope:</b> <b>session</b> (one visit), <b>persistent</b> (until expiry/reset/deletion), <b>cross-context</b> (across sites, apps, devices).</p>
+<div class="ex"><b>k-anonymity etc. (aside):</b> <b>k-anonymity:</b> each quasi-identifier combination matches ≥ k records. <b>l-diversity:</b> each group has varied sensitive values. <b>t-closeness:</b> each group's sensitive-value distribution within distance t of the whole dataset. Release with two matching rows both "Asthma": Alice (27, ZIP 2760*) is 2-anonymous but not 2-diverse — a coworker learns she has asthma; the group's 100% vs overall 50% gap (0.5) fails t = 0.2.</div>
+<div class="ex"><b>Differential privacy (aside):</b> a <b>definition</b> (not one algorithm) limiting how much published results reveal about any one person even with outside information; usually calibrated noise (Laplace/geometric, Gaussian); a <b>privacy budget</b> limits releases from the same data (more accuracy spends more; reusing published results spends none). 2020 Census TopDown used discrete Gaussian noise; in June 2026 Commerce banned noise infusion in new Census products in favour of <b>coarsening</b> and <b>suppression</b>.</div>
+<aside class="class"><b>In class:</b> the lecturer said you don't need to remember the model details (k-anonymity, differential privacy) — just recognize them. Cookie banners are the GDPR minimization intent backfiring: cookies strictly needed for the site need no banner, but sites want advertising cookies. Replying to spam proves your address is live.</aside>
+
+<h3 id="web-tracking">Web tracking</h3>
+<table class="t">
+<tr><th>Advertising</th><th>Selection by</th><th>Tracking?</th></tr>
+<tr><td><b>Contextual</b></td><td>the current page (boots ad on a hiking article)</td><td>none needed</td></tr>
+<tr><td><b>Demographic</b></td><td>age, location etc. from accounts or inference</td><td>can use it</td></tr>
+<tr><td><b>Behavioral</b></td><td>past activity, often cross-site</td><td><b>requires</b> activity tracking</td></tr>
+</table>
+<ul>
+<li><b>Ad network:</b> connects advertisers with ad space on many publishers; sees visits across sites. <b>Retargeting:</b> view boots on shop.example (ID 7f2) → ad network shows boot ad on news.example.</li>
+<li>Application layer (HTTP) is the focus; IP addresses, traffic timing/volume and Wi-Fi MAC addresses can also track.</li>
+<li><b>What a site learns (even over HTTPS):</b> URLs (<code>/search?q=asthma&amp;visitor=7f2</code>, which enter history, logs, shared links), headers (cookies, credentials, Referer, language, user agent), submitted data (POST bodies avoid URL copies but still arrive and may be logged), connection metadata (IP, timing, frequency).</li>
+</ul>
+<div class="def"><b>Referrer leakage:</b> the HTTP <code>Referer</code> header tells a destination which page initiated a request, including embedded content. Default <code>strict-origin-when-cross-origin</code>: full URL within an origin, <b>only the origin</b> across origins. A permissive policy (<code>unsafe-url</code>) sends path and query: an embedded ad image on <code>https://health.example/search?q=asthma</code> tells ads.example the search term. <code>no-referrer</code> omits it.</div>
+<ul>
+<li><b>Cookies recap:</b> Domain/Path scope; <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>; <code>Max-Age/Expires</code> persists beyond the session.</li>
+<li><b>First-party tracking:</b> a shop assigns <code>visitor=7f2</code> and records pages and purchases. <b>Third-party tracking:</b> shop and news both embed tracker.example; the browser sends the tracker's cookie from either page, so the tracker builds one cross-site profile. Persistent cookies survive restarts.</li>
+<li><b>Defense:</b> <b>block</b> third-party cookies (Safari default), <b>partition</b> storage per top-level site (Firefox Total Cookie Protection: cookie A on shop, B on news), clear <b>all</b> site data. Exceptions for embedded sign-in; accounts or server-side sharing can still match.</li>
+<li><b>Cookie respawning (zombie cookies):</b> deleting only cookies leaves a copy in local storage that the site copies back; Evercookie used many stores including Flash cookies; fingerprinting can restore an ID too. Defense: clear all site data, partitioning.</li>
+<li><b>Tracking pixels and widgets:</b> loading any third-party resource sends a request (time, IP, parameters, maybe cookies) without a click: <code>&lt;img src="https://metrics.example/pixel?page=article-42" width=1 height=1&gt;</code>; share buttons contact the social network even if never clicked; <b>email pixels</b> with unique URLs signal opens (disable image loading).</li>
+<li><b>No shared cookie needed:</b> <b>link decoration</b> (<code>click_id=A17</code>), <b>account matching</b> (two sites send the same email hash), <b>server-side sharing</b> (backend forwards events; the browser can't block it).</li>
+<li><b>Blocking:</b> ad/tracker blockers, separate profiles, DNS blocking (Pi-hole). <b>Limits:</b> first-party collection forwarded by the backend; new domains evade lists; DNS can't block a path on a shared host; same login, identifiers or fingerprint reconnect profiles.</li>
+</ul>
+
+<h3 id="browser-fingerprinting">Browser fingerprinting</h3>
+<div class="def"><b>Stateless tracking:</b> recognize a browser from its characteristics rather than stored identifiers: headers/platform (browser, OS, language), screen/time zone, fonts and text widths, <b>canvas</b> pixels, <b>WebGL/GPU</b>, <b>audio</b> processing. Combined signals distinguish browsers; fingerprints can change or match several browsers. Try EFF's <b>Cover Your Tracks</b>.</div>
+<table class="t">
+<tr><th>Defense</th><th>Idea</th><th>Limit</th></tr>
+<tr><td>Reduce exposure</td><td>restrict fonts, device details, graphics APIs; block tracking scripts</td><td>remaining signals still combine; things break</td></tr>
+<tr><td>Standardize</td><td>report common values</td><td>unusual custom settings stand out</td></tr>
+<tr><td>Randomize</td><td>noise on canvas etc.</td><td>repeated measurements and unaffected signals still match</td></tr>
+</table>
+<div class="warn"><b>Paradox:</b> heavy blocking can make you <b>rarer</b> and easier to identify; blending into the common crowd is often better.</div>
+<aside class="class"><b>In class:</b> on the EFF site the lecturer's browser was unique among ~300,000 tested (≈18.55 bits of identifying information; more bits = more unique), even with ads and trackers blocked. A student got lower with a different browser that randomizes parts. NC State's privacy course (Anupam Das) covers k-anonymity and fingerprinting.</aside>
+
+<h3 id="browser-privacy-signals-and-private-browsing">Browser privacy signals and private browsing</h3>
+<table class="t">
+<tr><th><code>DNT: 1</code> (Do Not Track)</th><th><code>Sec-GPC: 1</code> (Global Privacy Control)</th></tr>
+<tr><td>Asks the recipient not to track. Never got consistent agreement or compliance; W3C ended work in 2019. <b>Does not block anything</b></td><td>Asks for no <b>sale or sharing</b> of personal information; covered California businesses must honor it; still a W3C Working Draft (Sep 2026). Also doesn't block traffic; the site must apply it</td></tr>
+</table>
+<ul>
+<li><b>Chrome (Privacy Sandbox):</b> keeps state partitioning (CHIPS), User-Agent reduction, FedCM sign-in (signing in still identifies you); retired Topics and Protected Audience ad APIs. (Lecturer's opinion: removing third-party cookies favours Google, which already tracks via accounts.)</li>
+<li><b>Private/Incognito mode:</b> discards local history and session cookies when all private windows close; <b>downloads remain</b>; websites (including Google) still collect activity and identify logged-in users; network observers see metadata (HTTPS protects content). The 2024 Incognito lawsuit forced Google to disclose that; Schmidt once recommended it against authorities (it doesn't help).</li>
+</ul>
+
+<h3 id="mobile-tracking">Mobile tracking</h3>
+<ul>
+<li>Phones are carried all day: location, movement, app use, purchases, routines; cross-app via shared identifiers; cross-device via accounts.</li>
+</ul>
+<table class="t">
+<tr><th>Identifier</th><th>Scope</th></tr>
+<tr><td>Account ID</td><td>links across devices</td></tr>
+<tr><td>App-generated ID</td><td>random per installation</td></tr>
+<tr><td><b>Advertising ID</b></td><td>shared across apps when permitted</td></tr>
+<tr><td>IMEI / IMSI</td><td>hardware/subscriber; restricted access</td></tr>
+</table>
+<ul>
+<li><b>Third-party SDKs</b> (ads, analytics) run inside the app with its permissions; the same provider's SDK in a running app and a shopping app links "trail run" and "viewed shoes" with ad ID A17 or email hash H93. Permission prompts name the app, not every company receiving data.</li>
+<li><b>Controls:</b> Android: reset/delete advertising ID (apps get zeros); Play policy restricts linking it to hardware IDs or re-joining reset IDs without consent. iOS <b>App Tracking Transparency</b>: without permission the IDFA is all zeros; covers SDK tracking and data brokers; fingerprinting is prohibited. Resetting an ID may not break links via shared accounts.</li>
+<li><b>Permissions:</b> declaring doesn't grant; runtime, one-time, only-while-using, approximate location, selected photos; least privilege and revocation. Limits: don't control recipients, purpose or retention; SDKs use granted access; revoking doesn't delete copies.</li>
+<li><b>Bypasses</b> (Reardon et al. 2019): Shutterfly read location from photo metadata; Baidu's SDK shared IMEIs via files. Fixes: Android 10 scoped storage, protected photo location, restricted hardware IDs; iOS 2024 privacy manifests, required-reason APIs, SDK signatures. Whack-a-mole.</li>
+</ul>
+<div class="def"><b>Location tracking:</b> GPS/location APIs; nearby cell towers, Wi-Fi, Bluetooth; <b>ultrasonic beacons</b> heard by the microphone; IP addresses, photo metadata, check-ins, addresses. Night location reveals home, weekday location work, clinic or place-of-worship visits reveal sensitive attributes; a home + work pair can identify someone in an "anonymous" dataset.</div>
+
+<h3 id="analyzing-app-behavior">Analyzing app behavior</h3>
+<table class="t">
+<tr><th></th><th>Static</th><th>Dynamic</th></tr>
+<tr><td>How</td><td>analyze source/binary without running</td><td>trace execution for chosen inputs</td></tr>
+<tr><td>Pros</td><td>more complete; easier to automate</td><td>confirms actions happen; runtime context (reflection, OS)</td></tr>
+<tr><td>Cons</td><td>false positives (paths never run); false negatives (reflection, obfuscation, missing native/OS code)</td><td>false negatives (untested paths); needs input generation; malware may detect it</td></tr>
+</table>
+<ul>
+<li><b>Taint analysis:</b> <b>sources</b> (location, contacts, mic, IDs) → <b>propagation</b> (copies, transforms, callbacks, storage, SDK calls) → <b>sinks</b> (network, files, logs, IPC): <code>p = readLocation(); body = encode(p); send(body);</code> Then ask who receives it and whether it matches feature and disclosures.</li>
+<li><b>TaintDroid</b> (dynamic, OSDI 2010): modified Android/Dalvik, tags across variables, Binder and files; of 30 apps, 15 sent location to ad servers, 68 potential violations in 20 apps.</li>
+<li><b>Amandroid</b> (static, Argus-SAF; used in MP4): analyzes APK bytecode and component declarations, builds a graph to find source→sink paths (location → analytics → network); gaps with native code, reflection, downloaded code.</li>
+</ul>
+
+<h3 id="privacy-policies">Privacy policies</h3>
+<ul>
+<li>Describe data, actors (provider, SDKs, advertisers), purposes and conditions, retention and choices; compare with the app's code and behaviour, matching versions.</li>
+<li><b>Obligations:</b> accurate disclosure; misleading claims can trigger FTC enforcement; law (CCPA, GDPR) applies regardless of the policy. <b>Limits:</b> no technical enforcement; vague or broad wording; reading alone can't establish actual behaviour.</li>
+<li><b>PolicyLint</b> (USENIX Sec 2019): finds contradictions ("we collect personal information" / "we do not"; collecting email vs denying personal data): <b>14.2%</b> of 11,430 policies contradict logically (17.7% including narrowing definitions).</li>
+<li><b>PoliCheck</b> (USENIX Sec 2020): compares data flows with policy statements per recipient; "We collect location to provide maps" doesn't cover location sent to an ad company; up to <b>42.4%</b> of 13,796 apps incorrectly disclosed or omitted flows.</li>
+</ul>
+
+<div class="sum"><b>Takeaway:</b> privacy is about the effects of data collection and flows, even authorized ones: identify, link, infer. Web trackers use referrers, third-party cookies, pixels, link/account matching and stateless fingerprinting; blocking, partitioning and standardization help but backend sharing and standing out remain. DNT/GPC are only requests; private mode is local. Mobile tracking uses advertising IDs, SDKs and location; permissions limit access but not later use. Static and dynamic (taint) analysis and PolicyLint/PoliCheck check what apps actually do against what policies say.</div>
+<div class="qs" data-lec="L25"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L24.html"><span class="lab">← Lecture 24</span>AI &amp; Agent Security</a><a rel="next" class="next" href="L26.html"><span class="lab">Lecture 26 →</span>Anonymous Communication</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

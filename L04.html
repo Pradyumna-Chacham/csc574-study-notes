@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L04 Symmetric Cryptography · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html" aria-current="page" class="on"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a><ol class="subs"><li><a href="#starting-point">Starting point</a></li><li><a href="#stream-ciphers">Stream ciphers</a></li><li><a href="#block-ciphers">Block ciphers</a></li><li><a href="#arbitrary-length-messages-and-padding">Arbitrary-length messages and padding</a></li><li><a href="#modes-of-operation">Modes of operation</a></li><li><a href="#comparing-modes">Comparing modes</a></li><li><a href="#which-cipher-and-mode-lecture-scenarios-from-sta">Which cipher and mode? (lecture scenarios, from Stallings)</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 04</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l04" data-lec="4">
+<header><span class="num">Lecture 04</span><h2>Symmetric Cryptography</h2><p class="sub">Stream ciphers, block ciphers, IVs and nonces, ECB / CBC / CTR, and why confidentiality-only modes are malleable.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Distinguish stream ciphers from block ciphers.</li>
+<li>Explain why stream-cipher reuse and IV reuse are catastrophic.</li>
+<li>Describe the high-level structure of modern block ciphers.</li>
+<li>Explain ECB, CBC and CTR at a high level.</li>
+<li>Identify major risks of confidentiality-only modes.</li>
+<li>Choose between confidentiality-only and authenticated constructions for simple scenarios (with L05).</li>
+<li><i>Not</i> required: deriving AES internals by hand.</li>
+</ul></div>
+
+<h3 id="starting-point">Starting point</h3>
+<p>Symmetric crypto: the same key encrypts and decrypts; fast; the open problem (deferred to L07) is getting that key to both parties. The OTP is the ideal but impractical: truly random key as long as the data, never reused, no integrity.</p>
+<ul>
+<li><b>Longer key ≈ more security?</b> For a well-designed symmetric cipher, key length ≈ brute-force security level. Design flaws reduce it: <b>3DES</b> has a 168-bit key but attack complexity only 2<sup>112</sup>. Levels don't transfer across families: <b>1024-bit RSA ≈ 80-bit symmetric</b>.</li>
+<li><b>Crypto wars.</b> From 1954 the US treated encryption as military equipment (munitions); exports were limited to ≤ 40-bit keys. Netscape shipped 128-bit RC4 in the US and 40-bit RC4 for export (the "RSA in Perl" T-shirt was itself a munition). <i>Bernstein v. United States</i> (1995) established that source code is speech protected by the First Amendment. Some export limits remain for certain countries and groups.</li>
+</ul>
+<p><b>Without OTPs, how do we reuse a short key?</b> Accept less-than-perfect security and either (1) <b>extend the key</b> into a long pseudorandom keystream → <b>stream ciphers</b>, or (2) <b>chunk the input</b> into fixed blocks and encrypt each with the same key → <b>block ciphers</b>.</p>
+
+<table class="t">
+<tr><th>Stream ciphers</th><th>Block ciphers</th></tr>
+<tr><td>Combine plaintext with a pseudorandom bitstream, usually by XOR</td><td>Operate on a fixed block size</td></tr>
+<tr><td>Stream generated from a key plus extra state (IV/nonce)</td><td>Need a <b>mode of operation</b> for longer messages, padding for short ones</td></tr>
+<tr><td>Historical: RC4, FISH, A5/1, A5/2</td><td>DES, 3DES, AES</td></tr>
+</table>
+
+<h3 id="stream-ciphers">Stream ciphers</h3>
+<p>A stream cipher generates a long keystream from a short key; it acts as a pseudorandom generator seeded by the key. C = M ⊕ C(K); Bob regenerates C(K) and XORs again.</p>
+<p><b>Perfect secrecy? No.</b> The keystream is pseudorandom, not truly random: it must be reproducible from the key (or Bob couldn't decrypt), so bits aren't independent and not every keystream (key) is possible.</p>
+<table class="t"><tr><th>True randomness (OTP)</th><th>Pseudorandomness (stream cipher)</th></tr>
+<tr><td>Uniform distribution; independent bits</td><td>Approximately uniform; deterministically generated from a seed, so not independent; designed to look random but be reproducible</td></tr></table>
+<div class="ex"><b>Keystream reuse.</b> E(M<sub>1</sub>) = M<sub>1</sub> ⊕ C(K), E(M<sub>2</sub>) = M<sub>2</sub> ⊕ C(K) ⇒ E(M<sub>1</sub>) ⊕ E(M<sub>2</sub>) = M<sub>1</sub> ⊕ M<sub>2</sub>. The shared stream cancels; frequency analysis or guessed words recover both. Same failure as OTP reuse.</div>
+<p><b>Initialization vector (IV):</b> combine a fresh value with the key so each message gets a different stream, e.g. C(K ⊕ IV). The IV is <b>sent in the clear</b> (the key stays secret), must <b>never be reused</b> with the same key, and must be <b>sufficiently large</b> (and random).</p>
+<div class="ex"><b>Blunder — WEP</b> (late-1990s Wi-Fi): seed = IV ‖ key into RC4. The 24-bit IV was far too short: ~50% chance of a repeated IV after about <b>5,000 packets</b>. Repeated IVs under the same key mean repeated keystreams; tools like aircrack-ng cracked any WEP key in minutes.</div>
+<p><b>Stream ciphers are hard to use correctly:</b> never reuse an initial state / nonce / IV with a key; limit data per state as the design specifies; add authentication if manipulation matters. Many historical ones are broken; today CTR mode gives stream-cipher behaviour from a block cipher.</p>
+<div class="ex"><b>Substitution (bit-flipping) attack.</b> Facts: E(M) = M ⊕ C(K), X ⊕ X = 0, X ⊕ 0 = X. Eve knows M = "Pay me $100.00" and E(M) but not K. She sends E′ = E(M) ⊕ M ⊕ M′ = C(K) ⊕ M′, and Bob decrypts "Pay me $900.00". No key needed. <b>Countermeasure:</b> a MAC (L05).</div>
+
+<h3 id="block-ciphers">Block ciphers</h3>
+<p>A block cipher is a keyed function mapping a fixed-length input to a fixed-length output (the <b>block size</b>). For a fixed key it is a <b>bijection — a permutation of the block space</b>; the key deterministically generates that mapping.</p>
+<ul>
+<li><b>Substitution</b> changes values (B→A, L→N); <b>permutation</b> rearranges positions (BLUE → UBLE). They alternate because substitution alone is like a classical cipher open to frequency analysis, and permutation alone keeps the letters.</li>
+<li><b>Confusion:</b> hide the relationship between ciphertext and <b>key</b>; achieved by nonlinear substitutions (S-boxes).</li>
+<li><b>Diffusion:</b> hide the relationship between plaintext and ciphertext; permutations spread bits so a change in one input part (plaintext or key) affects many output parts (preview: the avalanche effect in hashes).</li>
+<li><b>Modern structure:</b> pre-processing → many <b>rounds</b> of keyed transformations → post-processing; a <b>key schedule</b> derives a different <b>subkey per round</b>. Security comes from the composition of rounds, not any single step.</li>
+</ul>
+<table class="t">
+<tr><th>DES</th><th>3DES</th><th>AES</th></tr>
+<tr><td>Old and very broken; 56-bit key, 64-bit block</td><td>DES three times (encrypt–decrypt–encrypt with 2 or 3 keys); a duct-tape fix; deprecated; small 64-bit blocks allow collision attacks like SWEET32; using it in a new system is negligent</td><td>Standardized 2001; 128-bit block; 128/192/256-bit keys; widely trusted, royalty-free. <b>Use AES for new systems</b>, in a vetted authenticated mode and library</td></tr>
+</table>
+<p><b>AES internals (orientation only):</b> a 128-bit block is a 4×4 byte array; each round does SubBytes (S-box lookup), ShiftRows, MixColumns (GF(2<sup>8</sup>) arithmetic), AddRoundKey (XOR); the final round omits MixColumns; longer keys mean more rounds. Its efficiency even on 8-bit processors (byte-wise XOR, shifts, a 256-byte table) is believed to be key to its selection and adoption.</p>
+
+<h3 id="arbitrary-length-messages-and-padding">Arbitrary-length messages and padding</h3>
+<ul>
+<li>Too short: <b>pad</b> with meaningless data to a full block using a standard (e.g. append a 1 then 0s). Padding has its own pitfalls (padding oracles, L05).</li>
+<li>Too long: split into n-bit blocks, pad the last; how blocks are fed through the cipher is the <b>mode</b>.</li>
+</ul>
+
+<h3 id="modes-of-operation">Modes of operation</h3>
+<p><b>ECB — Electronic Codebook:</b> C<sub>i</sub> = E<sub>K</sub>(P<sub>i</sub>). No state, fully parallel. <b>Fatal weakness:</b> equal plaintext blocks give equal ciphertext blocks, so structure leaks (the encrypted Linux penguin image is still recognisable). Never use ECB for large or structured data.</p>
+<p><b>CBC — Cipher Block Chaining:</b> C<sub>1</sub> = E<sub>K</sub>(P<sub>1</sub> ⊕ IV), C<sub>i</sub> = E<sub>K</sub>(P<sub>i</sub> ⊕ C<sub>i−1</sub>); P<sub>i</sub> = D<sub>K</sub>(C<sub>i</sub>) ⊕ C<sub>i−1</sub>. A random, non-secret IV randomizes appearance. Encryption is <b>sequential</b> (each block needs the previous ciphertext): security gained, performance lost. Decryption parallelizes once ciphertext blocks are available.</p>
+<div class="ex"><b>CBC gives no integrity.</b> With O<sub>1</sub> = D<sub>K</sub>(C<sub>1</sub>), P<sub>1</sub> = O<sub>1</sub> ⊕ IV. To make Bob read P<sub>1</sub>′, send IV′ = IV ⊕ P<sub>1</sub> ⊕ P<sub>1</sub>′; then O<sub>1</sub> ⊕ IV′ = P<sub>1</sub>′. Likewise, flipping bits in C<sub>i−1</sub> causes predictable bit flips in P<sub>i</sub> (while garbling P<sub>i−1</sub>). CBC accepts it all.</div>
+<p><b>CTR — Counter mode:</b> a block cipher is a pseudorandom function, so encrypt a counter to make a keystream: C<sub>i</sub> = P<sub>i</sub> ⊕ E<sub>K</sub>(nonce ‖ i). It turns a block cipher into a stream cipher; start the counter at a random value; blocks are independent, so encryption and decryption are parallel with random access. The "counter" can be any reproducible unique value, e.g. a disk position (XTS-style disk encryption).</p>
+<aside class="warn"><b>CTR nonce rules.</b> Nonce/counter reuse repeats the keystream — catastrophic. CTR alone gives no integrity. Ask: how is the nonce generated and encoded, what prevents reuse under one key, what's the maximum data per key/nonce, where is authentication added?</aside>
+<p>Other modes you may meet: <b>CFB</b> (previous ciphertext fed into the cipher to make the next keystream block), <b>OFB</b> (previous keystream block fed forward; independent keystream, largely replaced by CTR), <b>PCBC</b> (XOR of plaintext and ciphertext passed on; considered risky). Authenticated modes (GCM, CCM) come in L05.</p>
+
+<h3 id="comparing-modes">Comparing modes</h3>
+<table class="t">
+<tr><th>Property</th><th>ECB</th><th>CBC</th><th>CTR</th></tr>
+<tr><td>Pattern leakage</td><td><b>Yes</b></td><td>No, with proper IV</td><td>No, with unique nonce</td></tr>
+<tr><td>Parallel encryption</td><td>Yes</td><td><b>No</b></td><td>Yes</td></tr>
+<tr><td>Parallel decryption</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Error propagation</td><td>One block</td><td>Current block corrupted; predictable bit effect in next</td><td>Corresponding bits only</td></tr>
+<tr><td>Random access</td><td>Yes</td><td>No (lecture table)</td><td>Yes</td></tr>
+<tr><td>Integrity</td><td>No</td><td>No</td><td>No</td></tr>
+</table>
+<p>Evaluate a mode on <b>leakage</b> (repeated blocks, visible structure), <b>manipulation</b> (predictable plaintext changes, integrity), <b>processing</b> (parallel encrypt/decrypt, error propagation) and <b>fit</b> (random access).</p>
+
+<h3 id="which-cipher-and-mode-lecture-scenarios-from-sta">Which cipher and mode? (lecture scenarios, from Stallings)</h3>
+<table class="t">
+<tr><th>Scenario</th><th>Answer</th></tr>
+<tr><td>Messaging system where bit errors are common</td><td><b>AES-CTR</b> — an error only flips the corresponding bits</td></tr>
+<tr><td>Network authentication with short messages and ephemeral, short-lived keys</td><td><b>AES-CTR</b> with the ephemeral key (ECB would "fit" but never use it)</td></tr>
+<tr><td>Large file on disk, sequential access (e.g. backup tapes)</td><td><b>AES-CBC</b> — sequential decryption is fine</td></tr>
+<tr><td>Large file on disk, random access</td><td><b>AES-XTS or AES-CTR</b></td></tr>
+<tr><td>Network messages that must not be altered</td><td><b>CCM, GCM, or HMAC</b> — none of ECB/CBC/CTR (trick question in class)</td></tr>
+</table>
+<div class="sum"><b>Choosing constructions.</b> If attackers can modify ciphertexts, prefer an approved AEAD mode in a vetted protocol. Use confidentiality-only modes only when integrity/authenticity come from elsewhere and IV/nonce rules are met. Match the construction to access pattern, error behaviour, parallelism and protocol support.</div>
+<div class="qs" data-lec="L04"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L03.html"><span class="lab">← Lecture 03</span>Introduction to Cryptography</a><a rel="next" class="next" href="L05.html"><span class="lab">Lecture 05 →</span>Hashes &amp; Message Authentication</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

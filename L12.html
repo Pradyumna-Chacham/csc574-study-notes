@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L12 Routing Security · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html" aria-current="page" class="on"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a><ol class="subs"><li><a href="#routing-attacks">Routing attacks</a></li><li><a href="#local-and-internet-routing">Local and Internet routing</a></li><li><a href="#bgp">BGP</a></li><li><a href="#defending-bgp">Defending BGP</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 12</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l12" data-lec="12">
+<header><span class="num">Lecture 12</span><h2>Routing Security</h2><p class="sub">Routing attacks and CIA, local vs routed delivery and CIDR, OSPF vs BGP, autonomous systems, BGP mechanics, prefix / sub-prefix hijacking, path forgery, route leaks, incidents, filtering, RPKI, BGPsec.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Explain common routing security issues: link cutting, hijacking and denial of service.</li>
+<li>Explain the principal security problems with routing protocols: lack of origin authentication and path authentication.</li>
+<li>Explain the mechanism and impact of prominent BGP incidents.</li>
+<li>Define prefix and sub-prefix hijacking and why sub-prefix hijacking is effective.</li>
+<li>Explain the intuition of prefix filtering, and the business relationships for which it works and doesn't.</li>
+<li>Compare RPKI and BGPsec.</li>
+</ul></div>
+
+<h3 id="routing-attacks">Routing attacks</h3>
+<ul>
+<li><b>CIA:</b> on the path, an attacker can <b>see</b> traffic (C), <b>modify</b> it (I), or <b>drop</b> it (A). Cryptography (TLS) mitigates the effects but cannot stop the routing attack itself.</li>
+<li><b>Layer 1:</b> fiber cuts; Red Sea submarine cable cuts (Sept 2025) disrupted parts of Asia and the Middle East — backup paths kept traffic flowing, slower (availability).</li>
+<li>Routers choose the next hop at each stage; the sequence forms the path. <b>The attacker's goal: get routing decisions to put a malicious router on the selected path.</b></li>
+<li>Routing protocols exchange topology and cost information; each router computes shortest paths. <b>Attackers can lie</b> — advertise false connectivity or costs to attract traffic.</li>
+<li><b>Why it's hard:</b> routers learn topology from other routers' claims; X and Y can't directly verify Z's link to B or its cost. <b>Authentication proves Z sent a claim, not that it's true.</b> False information propagates far, and real links and costs change, so attacks look like failures.</li>
+</ul>
+<div class="def"><b>Three issues:</b> <b>link cutting</b> — disable selected links so routing reconverges through an attacker-controlled path (a topology-aware attacker); <b>hijacking</b> — advertise false connectivity or costs so routers pick the attacker's route; <b>denial of service</b> — overwhelm routers or links, cut connectivity, compromise routers, or advertise a black-hole route. Routing can recover connectivity while still producing the path the attacker prefers.</div>
+
+<aside class="class"><b>In class:</b> even encrypted traffic leaks metadata — which routes it takes, when, and between whom. Physical attacks are common: the classic "backhoe threat", rail workers cutting a fiber line and grounding New York flights, vandals cutting lines. Nation states tap submarine cables (the lecturer noted the Five Eyes programs are well documented). Example from the slides: the honest path costs 10+5+10 = 25 and the attacker's real path costs 30, but the attacker advertises a cost-3 link to B, making its path look like 18, so traffic flows through it. Recovery itself can be part of the plan: cut a link, then advertise a "shorter" route through yourself.</aside>
+<h3 id="local-and-internet-routing">Local and Internet routing</h3>
+<ul>
+<li><b>Same subnet:</b> Alice ARPs for Bob's MAC and sends the frame through the switch. <b>Different subnet:</b> she sends the frame to her default gateway; routers forward the IP packet toward Bob's prefix.</li>
+<li><b>CIDR:</b> address/prefix length, e.g. 10.0.0.0/24 = first 24 bits identify the network, 2<sup>32−n</sup> addresses (/8 = 16,777,216; /16 = 65,536; /24 = 256; /28 = 16). Larger prefix length = smaller, more specific network. Subnet mask /24 = 255.255.255.0.</li>
+<li><b>Local or routed?</b> Apply the prefix to both addresses: 10.0.0.12/24 vs 10.0.0.42 → both 10.0.0.0 → local (ARP for destination). vs 10.0.1.42 → 10.0.1.0 differs → ARP for the gateway's MAC and send to the router.</li>
+<li><b>The IP destination is end-to-end; the link-layer destination changes hop by hop</b> — each router strips the frame, looks up the IP, builds a new frame for the next link.</li>
+<li><b>IXPs</b> (Internet exchange points): shared facilities where independent networks interconnect.</li>
+</ul>
+<table class="t">
+<tr><th>Intra-domain (inside an ISP/company)</th><th>Inter-domain (between independent networks)</th></tr>
+<tr><td>Common management and link-cost metrics; mostly <b>OSPF</b> — routers flood connectivity and costs, all build the same map and run Dijkstra; scales to a few thousand routers</td><td><b>BGP</b> selects an AS-level path; business relationships shape route choice; policy can matter more than shortest path</td></tr>
+</table>
+<p><b>Autonomous system (AS):</b> a network under a single administrative authority (Comcast, Google, NC State), identified by an AS number from a regional Internet registry, responsible for forwarding traffic to every prefix it advertises. NC State is <b>AS11442</b> (ARIN, since Aug 2000), originating 152.1.0.0/16, 152.7.0.0/16, 152.14.0.0/16, 204.84.244.0/22 and one IPv6 prefix. Border routers link neighbouring ASes.</p>
+
+<h3 id="bgp">BGP</h3>
+<ul>
+<li>Neighbours keep a long-lived session: <b>OPEN</b> (establish), <b>KEEPALIVE</b>, <b>UPDATE</b> (announce or withdraw prefixes and paths). BGP-1 1989 (RFC 1105); BGP-4 added CIDR (1994); current spec RFC 4271 (2006).</li>
+<li><b>Route advertisement:</b> prefix (e.g. 123.125.28.0/24) + <b>AS_PATH</b> (ordered ASes claiming a path) + attributes: LOCAL_PREF (operator preference, can override AS_PATH), NEXT_HOP, ORIGIN, COMMUNITY (policy tags: backup, no-export).</li>
+<li><b>Route leak:</b> an AS learns a valid route and re-advertises it to neighbours that shouldn't receive it (ignoring no-export, or passing one customer's routes to another), pulling traffic onto wrong or suboptimal paths.</li>
+</ul>
+<div class="def"><b>Principal problems:</b> BGP does not authenticate whether an AS may <b>originate</b> a prefix (<b>origin authentication</b>) or whether the ASes and their order in AS_PATH are genuine and unchanged (<b>path authentication</b>).</div>
+<dl class="defs">
+<dt>Prefix hijacking</dt><dd>An AS falsely announces that it originates a prefix assigned to another network (pretend to be AT&amp;T, advertise 12.0.0.0/8). The legitimate and false routes <b>compete</b> under path length and local policy; part of the Internet believes the false one, and the legitimate prefix becomes unreachable from there (traffic intercepted or discarded). Route filtering should catch implausible origins, but many operators don't filter properly.</dd>
+<dt>Longest-prefix matching</dt><dd>Routers choose the most specific matching route: for 12.10.8.1 with routes 12.0.0.0/8 (A), 12.10.0.0/16 (B), 12.10.8.0/24 (C), forward to C. A false more-specific route beats a legitimate aggregate regardless of AS-path length.</dd>
+<dt>Sub-prefix hijacking</dt><dd>Advertise a <b>more-specific subnet</b> of someone's prefix (legit 12.34.128.0/16 via AS5 AS6; false 12.34.128.0/17 via AS2 AS1). Since longest-prefix matching happens <b>before</b> BGP path comparison, wherever the route is accepted it wins, drawing traffic broadly and predictably — more dangerous than an ordinary hijack, where some networks still prefer the legitimate route.</dd>
+<dt>Path forgery</dt><dd>Advertise an AS_PATH that doesn't describe the real route: insert, remove or reorder ASes to look plausible or shorter, redirecting traffic through attacker infrastructure. Other routers can't tell from the advertisement. Suspected example (2018 study): Canada → South Korean government routes through China for 6 months (2016); a US bank's traffic to Italy diverted to China for 9 hours.</dd>
+</dl>
+<div class="ex"><b>YouTube 2008:</b> Pakistan Telecom (AS17557), trying to block YouTube domestically, announced 208.65.153.0/24 inside YouTube's (AS36561) 208.65.152.0/22; it leaked globally and YouTube was offline worldwide for ~2 hours. YouTube responded with two /25s (more specific still). Wouldn't spread as far today with RPKI origin validation.<br>
+<b>MyEtherWallet 2018:</b> Amazon (AS16509) address space for its <b>Route 53 DNS</b> was falsely announced via eNet (AS10297). Networks that accepted it sent DNS queries to the hijacked range, which for ~2 hours answered only for myetherwallet.com with Russian-hosted IPs → phishing site → cryptocurrency theft. A routing attack used to poison DNS.</div>
+
+<h3 id="defending-bgp">Defending BGP</h3>
+<table class="t">
+<tr><th>Reality today</th><th>Stronger guarantees</th></tr>
+<tr><td>Filtering routes that violate local policy; secure peering (protect sessions with direct neighbours); RPKI origin validation. Each AS must configure and enforce them</td><td>Path validation: BGPsec (ASes sign route propagation); other designs S-BGP, soBGP, IRV, SPV. Protection grows with participation; deployment is the hard part</td></tr>
+</table>
+<dl class="defs">
+<dt>Filtering</dt><dd>Drop advertisements that violate expectations: <b>ingress</b> (as it arrives), <b>egress</b> (before sending), <b>bogons</b> (prefixes that shouldn't appear globally, e.g. unallocated), <b>martians</b> (impossible in context, e.g. public traffic from 127.0.0.0/8 or 10.0.0.0/8). <b>Intuition from business relationships</b> (customer, provider, peer): an AS normally announces a route to a neighbour only if it originated the prefix, learned it from a <b>customer</b>, or is announcing it <b>to</b> a customer. So a provider knows which prefixes to expect from each customer → filtering works best on <b>customer links</b>; routes from <b>peers and providers</b> can legitimately cover almost anything and are hard to validate; and the filtering AS may not be the victim.</dd>
+<dt>RPKI (Resource PKI)</dt><dd>Cryptographically authorizes which AS may originate a prefix via signed <b>Route Origin Authorizations</b> (ROA: "AS15169 may originate 8.8.8.0/24"), following the CIDR allocation hierarchy, rooted in the regional Internet registries. Validation happens out of band; routers use cached authorizations (<b>Route Origin Validation, ROV</b>) to reject or deprioritize invalid routes. Doesn't prevent <b>route leaks</b> (origin stays authorized) or authenticate the path / stop path shortening; misconfiguration or mistaken revocation can invalidate legitimate routes. <b>Fastly 2024:</b> a national telecom tried a YouTube-style hijack of Fastly space, but Fastly had ROAs and major carriers/IXPs ran ROV, so it mostly failed. RPKI doesn't stop a false announcement; it lets others reject it. isbgpsafeyet.com tests your network — in class, NC State's path did not enforce ROV.</dd>
+<dt>BGPsec (RFC 8205)</dt><dd>Builds on RPKI: replaces AS_PATH with BGPsec_Path; each AS signs the prefix, the path so far and the receiving AS; receivers verify the signature chain, so an AS (e.g. China Telecom AS4134) can't silently drop intermediate ASes to look shorter. Challenges: routers must create and verify many signatures (cost), full protection needs every AS on the path (incremental deployment), compatibility, weak incentives for early adopters.</dd>
+</dl>
+<table class="t">
+<tr><th>Defense</th><th>Protects</th><th>Does not fully protect</th></tr>
+<tr><td>Filtering</td><td>Expected prefixes and export policies</td><td>Incomplete or changing policy knowledge</td></tr>
+<tr><td>RPKI</td><td>Authorized route origin</td><td>AS path and route leaks</td></tr>
+<tr><td>BGPsec</td><td>Cryptographic AS path</td><td>Route leaks, availability, physical routing</td></tr>
+</table>
+<p><b>Why so slow?</b> Technical: validate at scale without slowing convergence, stay compatible in partial deployment, avoid rejecting legitimate routes. Coordination: no central authority can force every AS to upgrade; costs are local, benefits shared; operators prioritize availability over disruptive change (Goldberg, CACM 2014). RPKI can be deployed incrementally; full path authentication needs broad coordination.</p>
+<div class="qs" data-lec="L12"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L11.html"><span class="lab">← Lecture 11</span>Transport Layer Security (TLS)</a><a rel="next" class="next" href="L13.html"><span class="lab">Lecture 13 →</span>DNS Security</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L03 Introduction to Cryptography · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html" aria-current="page" class="on"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a><ol class="subs"><li><a href="#crypto-in-this-class">Crypto in this class</a></li><li><a href="#cast-of-characters-and-today-s-threat-model">Cast of characters and today's threat model</a></li><li><a href="#what-crypto-gives-us">What crypto gives us</a></li><li><a href="#terminology">Terminology</a></li><li><a href="#key-size-and-security-level">Key size and security level</a></li><li><a href="#kerckhoffs-s-principle">Kerckhoffs's principle</a></li><li><a href="#key-management-preview-of-l07">Key management (preview of L07)</a></li><li><a href="#attacking-a-cryptosystem">Attacking a cryptosystem</a></li><li><a href="#one-time-pad-otp">One-time pad (OTP)</a></li><li><a href="#historical-ciphers-don-t-use-them">Historical ciphers (don't use them)</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 03</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l03" data-lec="3">
+<header><span class="num">Lecture 03</span><h2>Introduction to Cryptography</h2><p class="sub">Terminology, cryptosystems, keys, Kerckhoffs's principle, attacker capabilities, the one-time pad, and why historical ciphers fail.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Define cryptology, cryptography, cryptanalysis, plaintext, ciphertext, encryption, decryption, key, keyspace and perfect secrecy.</li>
+<li>Define Kerckhoffs's principle and explain why cryptosystems should conform to it.</li>
+<li>Identify key management problems.</li>
+<li>Explain types of cryptanalysis.</li>
+<li>Explain the one-time pad, how it offers perfect secrecy, and issues that complicate its use.</li>
+</ul></div>
+
+<h3 id="crypto-in-this-class">Crypto in this class</h3>
+<p>"Crypto" here means <b>cryptography</b>, not cryptocurrency. Cryptography is the art and science of secret writing; it can guarantee properties beyond secrecy, such as authenticity. The course stays at the level of intuition and applied use (which algorithm, which mode, how to get integrity); CSC 414/514 cover the math. Trust in efficient primitives usually comes from <b>extensive public analysis and no known practical attacks</b>, not from a proof that every attack is impossible.</p>
+<p>Encryption is everywhere: websites (TLS, X25519, AES-GCM, ChaCha20-Poly1305), Wi-Fi (WPA2/3, AES-CCMP, SAE), messaging (Signal: X3DH, Double Ratchet), full-disk encryption (AES-XTS), password managers and backups (Argon2, PBKDF2, AES-GCM), VPNs (WireGuard, IPsec), files (age, GPG).</p>
+
+<h3 id="cast-of-characters-and-today-s-threat-model">Cast of characters and today's threat model</h3>
+<ul>
+<li><b>Alice</b> and <b>Bob</b> (A and B) communicate; <b>Carol / Charlie</b> is a third participant.</li>
+<li><b>Eve</b> = eavesdropper, a passive attacker. <b>Mallory</b> = malicious, an active attacker who can modify messages.</li>
+<li>Also seen in papers: Trent (trusted third party), Peggy and Victor (prover and verifier in zero-knowledge proofs), Sybil (many identities), Ivan (insider), Oscar (opponent).</li>
+<li><b>Threat model:</b> Alice sends a message to Bob over a public channel; Eve can see everything on it and wants to read the message.</li>
+</ul>
+
+<h3 id="what-crypto-gives-us">What crypto gives us</h3>
+<table class="t">
+<tr><th>Property</th><th>Goal</th><th>Question Bob asks</th><th>Tool (later lectures)</th></tr>
+<tr><td>Confidentiality</td><td>Keep data secret; encrypt before sending or storing</td><td>—</td><td>Encryption</td></tr>
+<tr><td>Integrity</td><td>Detect unauthorized changes</td><td>Was this the original message?</td><td>MAC / HMAC</td></tr>
+<tr><td>Authenticity</td><td>Bind data to its origin</td><td>Did Alice really send this?</td><td>Signatures</td></tr>
+</table>
+<aside class="warn">Encryption alone does not automatically provide integrity or authenticity. And <b>cryptography is not security</b>: it doesn't fix buffer overflows, malware, SQL injection, XSS, compromised endpoints, malicious admins, unsafe logging or access-control failures.</aside>
+<p><b>Crypto is hard.</b> Algorithm, parameters, implementation, key handling, APIs and defaults all matter, and failures are hard to notice because the program still appears to work (data encrypted under an all-zero key still looks encrypted). <b>If you invent your own crypto, you are probably doing it wrong.</b></p>
+
+<h3 id="terminology">Terminology</h3>
+<dl class="defs">
+<dt>Cryptosystem</dt><dd>A method of disguising plaintext so only select parties can recover it.</dd>
+<dt>Cryptography</dt><dd>Developing and using cryptosystems (encryption, hashes, MACs, signatures).</dd>
+<dt>Cryptanalysis</dt><dd>Analysing and breaking cryptosystems.</dd>
+<dt>Cryptology</dt><dd>Cryptography + cryptanalysis.</dd>
+<dt>Plaintext / cleartext</dt><dd>The message before encryption or after successful decryption.</dd>
+<dt>Ciphertext</dt><dd>The encrypted representation.</dd>
+<dt>Key</dt><dd>An input to a cryptographic algorithm used to maintain security against an adversary; basically a number, some values with special mathematical properties. A password can be turned into a key, but a human password is not automatically a strong key.</dd>
+<dt>Keyspace</dt><dd>The set of possible key values (a 2-bit key has a keyspace of 4).</dd>
+</dl>
+<div class="def"><b>Formal cryptosystem:</b> a 6-tuple (E, D, G, M, C, K): encryption algorithm, decryption algorithm, key generation, set of plaintexts, ciphertexts, keys. E(K<sub>E</sub>, M) = C; D(K<sub>D</sub>, C) = M; <b>correctness:</b> D(K<sub>D</sub>, E(K<sub>E</sub>, M)) = M — otherwise it's just a shredder.</div>
+<table class="t">
+<tr><th>Symmetric (secret-key)</th><th>Asymmetric (public-key)</th></tr>
+<tr><td>K<sub>E</sub> = K<sub>D</sub>; the same key encrypts and decrypts</td><td>K<sub>E</sub> ≠ K<sub>D</sub>; different keys support different operations</td></tr>
+<tr><td>Generally fast (XOR-style operations)</td><td>Usually slower (heavy math)</td></tr>
+<tr><td>Key-distribution problem: you can't send the key over the same public channel</td><td>Publish the public key freely; enables key agreement, signatures, public-key encryption</td></tr>
+</table>
+
+<h3 id="key-size-and-security-level">Key size and security level</h3>
+<ul>
+<li>For a well-designed symmetric cipher, key length tracks brute-force effort: each extra bit doubles the keyspace.</li>
+<li>Algorithmic weaknesses reduce effective security; key lengths are <b>not comparable across algorithm families</b> (an RSA key needs far more bits than an AES key).</li>
+<li>Requirements rise over time (keylength.com): 80-bit symmetric is legacy; ≥128-bit for near term; 256-bit for long-term protection.</li>
+<li>Quantum: Grover's algorithm only gives a modest speed-up against symmetric ciphers (doubling key length restores the margin); asymmetric algorithms are hit much harder (more in L06).</li>
+</ul>
+<div class="def"><b>Harvest now, decrypt later</b> (steal now / retrospective decryption): collect encrypted traffic today, store it, decrypt once algorithms, computing power, key compromises or quantum computers make it feasible. Data needing long-term confidentiality needs stronger protection <i>before</i> that capability exists.</div>
+
+<h3 id="kerckhoffs-s-principle">Kerckhoffs's principle</h3>
+<div class="def">A cryptosystem should remain secure even if everything about the system <b>except the (individual secret) key</b> is public knowledge; security should not depend on a hidden algorithm or implementation secret. (Kerckhoffs 1883, for military ciphers. Shannon 1949: "assume the enemy knows the system being used." Bellovin 2009: "design your system assuming your opponents know it in detail.")</div>
+<p><b>Why depend on keys, not on secret algorithms?</b></p>
+<ul>
+<li>A short key is easier to protect than a whole algorithm.</li>
+<li>A compromised key is easy to replace; replacing an algorithm everywhere it's deployed is a huge task (old TLS versions linger for years).</li>
+<li>One public algorithm can be developed, reviewed and implemented broadly, and everyone benefits from each analysis.</li>
+<li>Public scrutiny exposes weak systems; you can even check which algorithm a server runs and flag outdated ones.</li>
+<li>Each server or user can have its own key under the same algorithm.</li>
+<li>Obscurity may slow casual analysis, but a determined attacker reverse-engineers it, and then every system using it is exposed.</li>
+</ul>
+<aside class="exam">The lecturer flagged Kerckhoffs's principle as something that "usually shows up in some way" on the exam.</aside>
+
+<h3 id="key-management-preview-of-l07">Key management (preview of L07)</h3>
+<p>Keys are the one secret, so managing them is central: who gets which keys; how keys are <b>generated, rotated, revoked, backed up, destroyed</b>; what happens when one is exposed; how they are distributed (<b>key distribution</b>) and stored (<b>key storage</b>: software — passwords, protected files, keyrings; hardware — TPMs, smartcards, secure co-processors, HSMs).</p>
+
+<h3 id="attacking-a-cryptosystem">Attacking a cryptosystem</h3>
+<p><b>Attack goals:</b> recover the key; recover all or part of the plaintext; learn a property (length, letter counts); produce a valid ciphertext; modify ciphertext to cause a predictable plaintext change; forge a valid tag or signature.</p>
+<table class="t">
+<tr><th>Attacker capability</th><th>What Eve has</th></tr>
+<tr><td><b>Ciphertext-only</b></td><td>Only ciphertext (anything on a public channel). Breaking a cipher here means it is badly flawed.</td></tr>
+<tr><td><b>Known-plaintext</b></td><td>Plaintext–ciphertext pairs</td></tr>
+<tr><td><b>Chosen-plaintext</b></td><td>Can choose plaintexts and see their ciphertexts</td></tr>
+<tr><td><b>Chosen-ciphertext</b></td><td>Can choose ciphertexts and see plaintexts or some decryption-related response</td></tr>
+</table>
+<p>Increasingly capable attackers, listed in that order; papers use these categories to state how strong an attacker their result holds against.</p>
+<p><b>Approaches:</b> <b>brute force</b> (try every key); <b>linear cryptanalysis</b> (biased linear relations among plaintext, ciphertext and key bits); <b>differential cryptanalysis</b> (how input differences affect output differences); <b>side channels</b> (timing, power, caches, EM emissions — e.g. a comparison that takes longer when bytes match leaks the key byte by byte); <b>coercion</b> (the "$5 wrench" — real kidnappings of crypto-wallet holders happen).</p>
+
+<h3 id="one-time-pad-otp">One-time pad (OTP)</h3>
+<div class="def">Alice and Bob share a uniformly random bit string k of length n. Alice encrypts an n-bit message: <b>c = m ⊕ k</b>. Bob decrypts: m = c ⊕ k = (m ⊕ k) ⊕ k, since (A ⊕ B) ⊕ B = A. The key is used once and destroyed.</div>
+<p><b>Perfect secrecy</b> (when used correctly):</p>
+<ul>
+<li>Knowledge of the ciphertext gives no information about which plaintext was sent.</li>
+<li>For a given ciphertext, some key maps every candidate plaintext to it, so every message of that length stays possible.</li>
+<li>An adversary without the key cannot determine the plaintext even with unlimited computation.</li>
+</ul>
+<aside class="warn">Perfect secrecy does not imply integrity: Mallory can't read the plaintext but can still flip ciphertext bits.</aside>
+<p><b>Practical problems:</b> (1) the key must be truly random and as long as the plaintext — 12 MB of data needs 12 MB of key; (2) many or long messages need enormous amounts of securely distributed key material; (3) keys must never be reused; (4) no integrity protection. Theoretically powerful, operationally difficult.</p>
+<div class="ex"><b>Why reuse fails.</b> C<sub>1</sub> = M<sub>1</sub> ⊕ K, C<sub>2</sub> = M<sub>2</sub> ⊕ K ⇒ C<sub>1</sub> ⊕ C<sub>2</sub> = M<sub>1</sub> ⊕ M<sub>2</sub>. The key cancels; known words or language structure in one message reveal the other. <b>Venona:</b> Soviet typists generated pads by "randomly" typing; after WWII began they couldn't keep up and reused pages. The US decrypted about 2,200 messages, exposing espionage in the UK and the Manhattan Project.</div>
+<table class="t">
+<tr><th>Information-theoretic (unconditional)</th><th>Computational (conditional)</th></tr>
+<tr><td>Secure even against unlimited computation</td><td>Secure against computationally bounded adversaries / under hardness assumptions (e.g. P ≠ NP)</td></tr>
+<tr><td>Correctly used OTP is the canonical example</td><td>DES, 3DES, AES, RSA, DSA, ECC, DH, MD5, SHA</td></tr>
+<tr><td>Usually needs key material as large as the data</td><td>Short keys; based on problems believed hard to reverse</td></tr>
+</table>
+<p>Almost all deployed cryptosystems are computationally (conditionally) secure.</p>
+
+<h3 id="historical-ciphers-don-t-use-them">Historical ciphers (don't use them)</h3>
+<p>Useful only for intuition about keys, keyspaces, brute force, frequency analysis, pattern leakage, and why a large keyspace alone isn't enough.</p>
+<ul>
+<li><b>Caesar / shift / ROT-x:</b> c = (p + x) mod 26, p = (c − x) mod 26. "SECURITY AND PRIVACY" with x = 3 → "VHFXULWB DQG SULYDFB". Broken by brute force (only 26 keys, and readable plaintext makes success easy to recognise) or letter-frequency analysis. <b>ROT-13</b> is its own inverse (encryption key = decryption key); used on Usenet to hide spoilers. Exercise: "GUVF VF N TERNG PYNFF" → "THIS IS A GREAT CLASS".</li>
+<li><b>Monoalphabetic substitution:</b> a fixed permutation of the alphabet. Keyspace 26! is enormous, but letter frequencies (e, t, a), bigrams (th, he), trigrams (the, and), repeated-letter patterns and word boundaries are preserved, so it falls to frequency and pattern analysis. <b>Nominal keyspace ≠ security when the cipher leaks structure.</b></li>
+<li><b>Homophonic substitution:</b> one plaintext symbol maps to several ciphertext symbols, flattening frequencies.</li>
+<li><b>Polyalphabetic:</b> several substitutions in rotation (Alberti cipher wheel, 1467), masking frequency distributions.</li>
+<li><b>Vigenère</b> (1553, "le chiffrage indéchiffrable", unbroken ~300 years): apply a repeating key. Broken by <b>Kasiski examination</b>: repeated ciphertext fragments (CSASTP repeating 16 apart) reveal the key length (16, 8, 4, 2 or 1), then each position is a Caesar cipher.</li>
+</ul>
+
+<div class="sum"><b>Summary.</b> Crypto provides specific properties, not security in the abstract; start from a threat model. Kerckhoffs: only the key is secret. Keys and key management are central. Classical ciphers leak structure. The OTP gives perfect secrecy only with random, message-length, never-reused keys. Security levels depend on algorithms, keys, attackers and time.</div>
+<div class="qs" data-lec="L03"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L02.html"><span class="lab">← Lecture 02</span>Security Fundamentals</a><a rel="next" class="next" href="L04.html"><span class="lab">Lecture 04 →</span>Symmetric Cryptography</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

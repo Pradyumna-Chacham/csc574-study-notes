@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L06 Asymmetric Cryptography · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html" aria-current="page" class="on"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a><ol class="subs"><li><a href="#why-public-keys">Why public keys?</a></li><li><a href="#trapdoor-functions">Trapdoor functions</a></li><li><a href="#math-recap">Math recap</a></li><li><a href="#rsa-rivest-shamir-adleman-1978">RSA (Rivest, Shamir, Adleman 1978)</a></li><li><a href="#textbook-rsa-is-not-secure">Textbook RSA is not secure</a></li><li><a href="#quantum-computing">Quantum computing</a></li><li><a href="#hybrid-encryption">Hybrid encryption</a></li><li><a href="#digital-signatures">Digital signatures</a></li><li><a href="#public-key-tools-in-practice">Public-key tools in practice</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 06</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l06" data-lec="6">
+<header><span class="num">Lecture 06</span><h2>Asymmetric Cryptography</h2><p class="sub">Public and private keys, trapdoor functions, the number theory behind RSA, key generation and encryption by hand, attacks, quantum, hybrid encryption, digital signatures and non-repudiation.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Explain common uses of RSA.</li>
+<li>Explain the components of RSA public and private keys and their relationship, including the common modulus.</li>
+<li>Calculate a small RSA keypair and encrypt/decrypt a message.</li>
+<li>Identify and explain the hard problem underlying RSA.</li>
+<li>Explain why textbook RSA is insecure and the intuition behind avoiding those problems.</li>
+<li>Explain why we must care about quantum attacks now.</li>
+<li>Explain why asymmetric operations are rarely performed directly on data, and what we do instead.</li>
+<li>Explain digital signatures, common uses, and compute one from a small RSA keypair.</li>
+<li>Explain digital signature vs HMAC and the concept of non-repudiation.</li>
+</ul></div>
+<aside class="exam">The lecturer called computing a small RSA keypair "a pretty common exam question" and promised more examples on the exams page.</aside>
+
+<h3 id="why-public-keys">Why public keys?</h3>
+<p>Threat model: Alice and Bob in public; Mallory wants to (1) read and (2) change or introduce messages. So far Alice needs K<sub>1</sub> (encryption) and K<sub>2</sub> (MAC), and Bob needs the same two keys. <b>The problem: how do they share keys securely?</b></p>
+<div class="def"><b>Asymmetric crypto:</b> D<sub>K<sup>−</sup></sub>(E<sub>K<sup>+</sup></sub>(M)) = M. Public key K<sup>+</sup> — anyone may know it; private key K<sup>−</sup> — kept confidential. Anyone can encrypt to you with your (correct) public key; only the private key decrypts. <b>Pro:</b> no pre-shared secret; works over a public channel. <b>Con:</b> far more computationally expensive than symmetric crypto.</div>
+<p><b>Remaining problem:</b> how do you get the <i>right</i> public key? Typically through <b>public-key certificates</b> (subject, issuer, validity, public key, extra data) — next lecture. ("Symmetric crypto is like a door lock": partly true — one shared key everyone must keep secret. A work badge is closer to asymmetric crypto because it carries an identity.)</p>
+
+<h3 id="trapdoor-functions">Trapdoor functions</h3>
+<p>f(x) = y is <b>easy to compute</b>; <b>hard to invert</b> (given y, finding x is infeasible — like preimage resistance); but with <b>secret trapdoor knowledge t</b>, inversion becomes feasible. In asymmetric crypto the public key computes f (encryption) and the private key is t (decryption).</p>
+<ul><li><b>RSA:</b> f(x) = x<sup>e</sup> mod n; hardness from prime factorization. <b>Rabin:</b> f(x) = x<sup>2</sup> mod n, also factorization.</li><li>Not all asymmetric crypto is a trapdoor: Diffie–Hellman and ECDH are key-exchange constructions (L07).</li></ul>
+
+<h3 id="math-recap">Math recap</h3>
+<dl class="defs">
+<dt>Divisibility</dt><dd>a | b if b = ac for some integer c (3 | 12 since 12 = 3·4).</dd>
+<dt>Prime</dt><dd>Integer &gt; 1 divisible only by 1 and itself (7 yes, 9 no).</dd>
+<dt>gcd(a, b)</dt><dd>Largest integer dividing both; gcd(12, 18) = 6; Euclidean algorithm.</dd>
+<dt>Relatively prime (coprime)</dt><dd>gcd(a, b) = 1, e.g. 8 and 15.</dd>
+<dt>Modular arithmetic</dt><dd>Clock arithmetic: 13 mod 12 = 1; (7 + 11) mod 12 = 6; (2·8) mod 12 = 4; 52 mod 12 = 4. a ≡ b (mod n) means same remainder.</dd>
+<dt>Modular inverse</dt><dd>d with e·d ≡ 1 (mod n); doesn't always exist. 6·d ≡ 1 (mod 7) → d = 6; 5·d ≡ 1 (mod 9) → d = 2. Found efficiently with the extended Euclidean algorithm.</dd>
+<dt>Euler's totient φ(n)</dt><dd>Count of positive integers &lt; n coprime to n. Prime p: φ(p) = p − 1 (φ(11) = 10). Distinct primes: φ(pq) = (p−1)(q−1). Multiplicative for coprime a, b. φ(55) = φ(5)φ(11) = 4·10 = 40. <b>Easy if you know p and q; hard if you only know a large n.</b></dd>
+<dt>Euler's theorem</dt><dd>If gcd(a, n) = 1 then a<sup>φ(n)</sup> ≡ 1 (mod n): reduces large exponents. n = 7, a = 3: 3<sup>6</sup> = 729 ≡ 1 (mod 7).</dd>
+</dl>
+
+<h3 id="rsa-rivest-shamir-adleman-1978">RSA (Rivest, Shamir, Adleman 1978)</h3>
+<p>The dominant public-key algorithm: conceptually simple, its security deep number theory. What follows is <b>textbook RSA</b>; real RSA needs standardized padding and protocol rules.</p>
+<div class="ex"><b>Key generation</b> (lecture example):
+<ol>
+<li>Choose distinct primes p, q: p = 3, q = 11.</li>
+<li>n = pq = 33.</li>
+<li>φ(n) = (p−1)(q−1) = 2·10 = 20.</li>
+<li>Choose public exponent e with 1 &lt; e &lt; φ(n) and gcd(e, φ(n)) = 1: e = 7.</li>
+<li>Private exponent d = e<sup>−1</sup> mod φ(n): 7d ≡ 1 (mod 20) → d = 3 (21 mod 20 = 1).</li>
+</ol>
+Public key K<sup>+</sup> = {e, n} = {7, 33}; private key K<sup>−</sup> = {d, n} = {3, 33}. Both share the <b>common modulus n</b>.<br>
+<b>Encrypt</b> C = M<sup>e</sup> mod n: M = 4 → 4<sup>7</sup> = 16384 mod 33 = <b>16</b>. <b>Decrypt</b> M = C<sup>d</sup> mod n: 16<sup>3</sup> = 4096 mod 33 = <b>4</b>.</div>
+<p><b>Why it works:</b> e and d are inverses mod φ(n), so (M<sup>e</sup>)<sup>d</sup> = M<sup>ed</sup> ≡ M (mod n). Feasible: large primes, coprimes, inverses and modular exponentiation can all be found or computed efficiently.</p>
+<p><b>Why it's secure:</b> only {e, n} is public. Factoring n into p·q would give φ(n) and then d = e<sup>−1</sup> mod φ(n), recovering the private key. Finding φ(n) or d from e and n alone is believed as hard as factoring — worked on for centuries, no known fast method (a 200-digit number took 18 months to factor).</p>
+
+<h3 id="textbook-rsa-is-not-secure">Textbook RSA is not secure</h3>
+<ul>
+<li>Needs proper <b>padding</b> to stop attacks including chosen-plaintext attacks; has <b>no integrity</b>; deterministic.</li>
+<li>Key length: NIST recommends ≥ <b>2048 bits</b> for important keys (since 2015). Largest publicly factored as of 2020: <b>RSA-250, 829 bits</b>.</li>
+<li>Real RSA = standardized padding + constant-time implementations + blinding.</li>
+</ul>
+<table class="t">
+<tr><th>Attack</th><th>Idea</th><th>Defense</th></tr>
+<tr><td>Brute force</td><td>Try all private keys</td><td>Large keyspace (2048+ bits)</td></tr>
+<tr><td>Mathematical</td><td>Factor n in weak cases: primes too small, too close together, reused, predictable generation; or derive d from e (≥ as hard as factoring)</td><td>Good prime generation</td></tr>
+<tr><td>Probable-message</td><td>Encrypt every likely plaintext with the public key and compare (small message spaces)</td><td>Random padding (PKCS#1: 00 02 ‖ random ‖ 00 ‖ M)</td></tr>
+<tr><td>Timing</td><td>Square-and-multiply does an extra multiply only when key bit d<sub>i</sub> = 1; measure decryption time over many chosen ciphertexts to learn d bit by bit</td><td>See below</td></tr>
+<tr><td>Quantum</td><td>Shor's algorithm factors n efficiently</td><td>Post-quantum migration</td></tr>
+</table>
+<p><b>Countering timing attacks:</b> delay results if "too fast" (slows everything, must define too fast); random delays (noise averages out over many runs); <b>constant-time algorithms</b> (best, hard to implement and verify, a research area); <b>blinding</b>.</p>
+<div class="ex"><b>RSA blinding:</b> pick random r, 0 &lt; r &lt; n, gcd(r, n) = 1. Compute C′ = C·r<sup>e</sup> mod n; decrypt M′ = (C′)<sup>d</sup> mod n (any timing leak is now about a randomized value); recover M = M′·r<sup>−1</sup> mod n. Cost &lt; 10% slowdown.</div>
+
+<h3 id="quantum-computing">Quantum computing</h3>
+<ul>
+<li><b>Shor's algorithm:</b> exponential speedup for integer factorization (RSA) and discrete logs (Diffie–Hellman), so it hits RSA and elliptic-curve schemes. Not practical today: breaking RSA-2048 needs millions of physical qubits for enough error-corrected logical qubits.</li>
+<li><b>Grover's algorithm:</b> quadratic brute-force speedup against symmetric crypto; answer: larger (double-length) keys.</li>
+<li><b>Why care now?</b> <b>Harvest now, decrypt later</b>: data captured today may still be sensitive when large fault-tolerant quantum computers arrive (some estimate "Q-Day" in the mid-2030s); and migration takes years. NIST finalized its first post-quantum standards in 2024 and recommends planning now. Affects asymmetric encryption, signing and key agreement.</li>
+</ul>
+
+<h3 id="hybrid-encryption">Hybrid encryption</h3>
+<p>RSA is far too slow for bulk data (AES ≈ 161 MB/s vs RSA ≈ 82 KB/s), and 2048-bit RSA keys aren't comparable to symmetric key sizes.</p>
+<div class="def"><b>Hybrid crypto:</b> the sender generates a random <b>session (ephemeral) key</b>, encrypts it with the receiver's public key and sends it; the receiver decrypts it with the private key; both then use fast symmetric (AEAD) encryption with that key; the key is destroyed at the end and re-established for new sessions. Public-key crypto protects a small value; symmetric crypto protects the data. Used by TLS.</div>
+
+<h3 id="digital-signatures">Digital signatures</h3>
+<p>Like a handwritten signature: a mark only the sender can make that others can recognise. Must be <b>unforgeable</b> (no one else can produce (M, S)) and <b>authentic</b> (anyone with Alice's public key can verify it's hers).</p>
+<ul>
+<li><b>Sign</b> with the private key; <b>verify</b> with the public key. In RSA this is just the key roles swapped (other schemes don't literally swap).</li>
+<li>RSA is slow, so sign the <b>digest</b>: Sig<sub>K<sup>−</sup></sub>(M) = h(M)<sup>d</sup> mod n. Bob computes h(M) and compares it with (Sig)<sup>e</sup> mod n using Alice's public key; valid iff they match. M is not computable from the signature.</li>
+<li><b>Birthday attacks and signatures:</b> if an attacker finds a second message with the same digest as a signed one, the signature transfers (Flame). Signatures inherit the hash's collision resistance: don't use MD5 or SHA-1.</li>
+</ul>
+<div class="ex"><b>Worked signature</b> (small numbers, hashing skipped): with Alice's private key {d, n} = {3, 33} and digest h = 4: S = 4<sup>3</sup> mod 33 = 64 mod 33 = 31. Verify with {e, n} = {7, 33}: 31<sup>7</sup> mod 33 — 31 ≡ −2, (−2)<sup>7</sup> = −128 ≡ 4 = h ✓.</div>
+<p>Properties: <b>no forgery</b>, <b>authenticity check</b>, <b>no undetectable alteration</b> → authentication, integrity and <b>non-repudiation</b>.</p>
+<div class="def"><b>Non-repudiation:</b> a party cannot deny having signed a message. A <b>digital signature</b> supports it because only the private-key holder could have made it. An <b>HMAC</b> does not: everyone who knows the shared key (at least Alice and Bob) can make the same tag. (The signer can still claim key theft.)</div>
+
+<h3 id="public-key-tools-in-practice">Public-key tools in practice</h3>
+<ul>
+<li>GPG, age, SSH keys, software-update signatures, package/container signing, git commit signing.</li>
+<li>GPG: <code>gpg --gen-key</code>; <code>gpg -u keyid --sign file</code>; <code>gpg --verify file.gpg</code>; <code>gpg --encrypt -r receiver file</code>; <code>gpg --decrypt file.gpg</code>.</li>
+<li><b>Hardware-backed keys:</b> private keys are usually only password-encrypted on disk (weak link). Better: HSMs and smart cards — YubiKeys can act as GPG smart cards and OpenSSH supports them (ecdsa-sk), so an online attacker can't steal the key file.</li>
+</ul>
+<p><b>Common uses of RSA:</b> protecting a session key in hybrid encryption, and signing a hash. In practice it protects small values, not bulk data. Next: how do we know a public key is the right one? "We cannot — it's turtles (certificates) all the way down."</p>
+<div class="qs" data-lec="L06"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L05.html"><span class="lab">← Lecture 05</span>Hashes &amp; Message Authentication</a><a rel="next" class="next" href="L07.html"><span class="lab">Lecture 07 →</span>Key Management</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

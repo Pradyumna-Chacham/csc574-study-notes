@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L13 DNS Security · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html" aria-current="page" class="on"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a><ol class="subs"><li><a href="#it-s-always-dns">"It's always DNS"</a></li><li><a href="#dns-primer">DNS primer</a></li><li><a href="#dns-attacks">DNS attacks</a></li><li><a href="#the-kaminsky-attack-2008">The Kaminsky attack (2008)</a></li><li><a href="#dnssec">DNSSEC</a></li><li><a href="#dns-privacy">DNS privacy</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 13</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l13" data-lec="13">
+<header><span class="num">Lecture 13</span><h2>DNS Security</h2><p class="sub">DNS primer (records, hierarchy, recursive vs iterative), outages and misconfiguration, cache poisoning on- and off-path, the Kaminsky attack and its probabilities, SAD DNS, DNSSEC and its limits, DoT/DoH.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Explain how DNS resolution works, including recursive and iterative queries and how they combine.</li>
+<li>Explain DNS caching and its impact on security.</li>
+<li>Describe cache poisoning when the attacker is on the same network and a different network.</li>
+<li>Explain the insight behind the Kaminsky attack and how it is conducted.</li>
+<li>Calculate probabilities of attack success under different defenses.</li>
+<li>Explain DNSSEC at a high level and its deployment challenges.</li>
+</ul></div>
+
+<h3 id="it-s-always-dns">"It's always DNS"</h3>
+<ul>
+<li><b>AWS us-east-1, 19–20 Oct 2025:</b> two "DNS Enactors" applied updates concurrently; a delayed update overwrote the newer plan, cleanup deleted the active plan, leaving an <b>empty record</b> for dynamodb.us-east-1.amazonaws.com. New connections failed, cascading to EC2 launches, Lambda and more; DNS restored manually, automation disabled worldwide.</li>
+<li><b>Cloudflare, 14 Jul 2025:</b> a configuration error withdrew routes to the 1.1.1.1 resolver — unavailable worldwide for 62 minutes; working sites appeared unreachable.</li>
+</ul>
+
+<h3 id="dns-primer">DNS primer</h3>
+<p>Routing needs an IP; Alice only knows bob.com. The old way, a <b>hosts file</b> (/etc/hosts), needs manual updates, goes stale and doesn't scale. <b>DNS</b> (1983) is a distributed service translating hostnames to IP addresses, so mappings can change without users learning new names — like a phone book.</p>
+<table class="t">
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td>Client / <b>stub resolver</b></td><td>The OS asks for a hostname; hosts file and cache may answer first; resolver addresses usually come from DHCP (router, ISP, enterprise) or a public resolver (1.1.1.1, 8.8.8.8, 9.9.9.9); browsers may use DNS-over-HTTPS. VPNs supply their own resolver through the tunnel; misconfiguration causes DNS leaks</td></tr>
+<tr><td><b>Recursive resolver</b></td><td>Finds and <b>caches</b> the answer (ISP resolver, 1.1.1.1)</td></tr>
+<tr><td><b>Root servers</b></td><td>Refer to TLD servers; 13 root identities backed by many physical servers via <b>anycast</b> (shared IP, routing picks a nearby instance)</td></tr>
+<tr><td><b>TLD servers</b></td><td>e.g. .edu refers to ncsu.edu's servers</td></tr>
+<tr><td><b>Authoritative servers</b></td><td>Hold a zone's records (wspr.csc.ncsu.edu → 152.14.93.88) or refer to delegated subdomains; multiple for reliability; the registrar records the delegation</td></tr>
+</table>
+<p><b>Records:</b> A (→ IPv4), AAAA (→ IPv6), CNAME (alias), MX (mail server; lower priority number preferred), TXT (notes, now machine-readable data), NS (name-server delegation). DNS is a tree with root at the top; hostnames read low-order to high-order left to right (the reverse of IP addresses).</p>
+<div class="def"><b>Recursive vs iterative.</b> <b>Recursive:</b> the client asks a resolver to find the final answer on its behalf (simple client, shared caching; but clients depend on the resolver and a poisoned cache affects many users). <b>Iterative:</b> a server returns an answer or a <b>referral</b>, and the requester follows referrals itself (controls retries, can try alternatives; more round trips). <b>Usually combined:</b> client → resolver is recursive; on a cache miss the resolver queries root → TLD → authoritative iteratively, then returns and caches the answer.</div>
+<div class="ex"><b>Mastercard (2020–2025):</b> a name-server entry for az.mastercard.com read a22-65.akam<b>.ne</b> instead of akam<b>.net</b>. A researcher registered akam.ne for $300 and received hundreds of thousands of DNS queries a day from Mastercard and others; a malicious operator could have returned false answers. (akam.ne had been registered in 2016 with a yandex.ru address.)</div>
+
+<aside class="class"><b>In class:</b> the lecturer showed his own registrar records: A records pointing his domain at GitHub Pages IPs, a CNAME so www works too, and TXT records for Google site verification and SPF (a mail-protection token). Takeaway: know that A = hostname→IPv4 and AAAA = hostname→IPv6; the rest is recognition-level. On the left-to-right question: IP addresses get more specific left→right, hostnames get more specific right→left (.edu → ncsu → csc → wspr). Using a VPN without its resolver is one way to leak which sites you visit.</aside>
+<h3 id="dns-attacks">DNS attacks</h3>
+<ul>
+<li><b>CIA:</b> C — observe queried names to learn which services a user uses; exposed zone data reveals network structure. I — change answers to redirect users. A — prevent resolution or selectively block domains.</li>
+<li><b>DNS blocking:</b> an ISP, school or company resolver returns nothing or a block page; often easy to bypass (another resolver, encrypted DNS or VPN, a known IP — though HTTPS and shared hosting complicate that). Blocking a lookup doesn't take the site offline.</li>
+<li><b>Vulnerabilities:</b> <b>nothing is authenticated</b>, yet many applications trust what they hear; DNS is a reconnaissance catalog (mail servers, service names; misconfigured zone transfers expose whole zones); configuration goes wrong (stale records, bad delegations; abandoned DNS-provider accounts allow domain hijacking).</li>
+<li><b>Caching:</b> resolvers cache heavily for efficiency, so <b>one accepted false answer is reused for many clients until its TTL expires or the cache is flushed</b>; forged answers can enter the cache without coming from the authoritative server. Stale records keep serving after the real record changes.</li>
+</ul>
+<div class="def"><b>Cache poisoning.</b> (1) Trigger a lookup that isn't cached; (2) send a forged reply pretending to be the queried name server; (3) get it accepted before the legitimate reply — <b>first matching reply wins</b> unless validation (DNSSEC) rejects it; (4) later clients get the cached false address. To match, the attacker must learn or guess: the <b>16-bit query ID</b> (65,536 values), the server address and the resolver's <b>source port</b>, and the question (name, type, class). These values are not proof of who sent the reply.</div>
+<table class="t">
+<tr><th>On-path (e.g. same network)</th><th>Off-path (different network)</th></tr>
+<tr><td>Observe the query, copy its ID, port and question, inject a matching reply before the real one; can target a client or a recursive resolver</td><td>Can't see the query: trigger an uncached lookup, <b>guess</b> the matching values, and win the race; poisoning a shared resolver affects many clients</td></tr>
+</table>
+<p>Network location matters because of what the attacker can observe, not because the attack needs a particular network. <b>Classic limitations:</b> a cached answer prevents new upstream queries, removing the race; random IDs and ports make guessing harder; the forgery must arrive first and pass checks; after a legitimate answer is cached, the attacker must wait out its TTL.</p>
+
+<aside class="class"><b>In class:</b> DNS blocking is how schools filter content and how some ISPs implement court-ordered blocks; in Germany, law enforcement sometimes points a domain at a "this domain has been seized" page when it can't take the foreign server down. It's trivially bypassed with 8.8.8.8 / 1.1.1.1, encrypted DNS or a VPN — the site is still up. To really block it you must filter the IP traffic itself.</aside>
+<h3 id="the-kaminsky-attack-2008">The Kaminsky attack (2008)</h3>
+<p>Insight: DNS replies can include <b>name-server (authority) records</b>, not just the requested address — so poison <i>who answers</i> for the domain, not one hostname. Before 2008, resolvers commonly used one fixed source port, leaving only the 16-bit ID to guess.</p>
+<div class="ex"><b>How:</b> make the resolver query many <b>fresh nonexistent subdomains</b> (rand123.bank.com) — never cached, so there is a new race each time, with no TTL wait. For each, flood forged replies guessing the query ID, carrying an authority section that points bank.com's NS to the attacker's server, with a very high TTL. Once one guess lands, all future queries for the domain go to the attacker. <b>Why rapid guessing?</b> The attacker can't see the query, so a forgery is accepted only if it matches the ID and beats the real answer; many guesses per race, over many races.<br>
+<b>Weaknesses exploited:</b> no cryptographic authentication of replies; only a 16-bit ID (and then a predictable port) as the guessing obstacle; spoofable UDP; first matching reply wins; in-domain NS records accepted from replies.</div>
+<p><b>Defenses:</b> good randomness for the query ID; <b>random source ports</b>; <b>0x20 encoding</b> — randomize the capitalization of the query (NCsU.edU) and reject replies that don't echo it exactly (needs a cooperating server, partially deployed); DNSSEC.</p>
+<div class="def"><b>Success probability</b> (one outstanding query, uniform independent values): P = distinct guesses ÷ possible matching values.<br>1,024 forged replies vs a 16-bit ID: 2<sup>10</sup>/2<sup>16</sup> = 1/64 ≈ <b>1.56%</b>.<br>Add 10 bits of source-port randomness: 2<sup>10</sup>/(2<sup>16</sup>·2<sup>10</sup>) = 1/65,536 ≈ <b>0.00153%</b> — the space grows by 2<sup>10</sup>, 1,024× harder for the same attempts. (Over k independent races: 1 − (1 − p)<sup>k</sup>.)</div>
+<ul>
+<li><b>SAD DNS (2020):</b> an off-path side channel finds the resolver's random port: spoof UDP probes to candidate ports (as if from the name server); closed ports trigger ICMP errors, the open query port doesn't; a <b>shared global ICMP rate limit</b> reveals which probes consumed the budget. Then race replies guessing only the 16-bit ID.</li>
+<li><b>SAD DNS 2.0 (2021):</b> forged ICMP "fragmentation needed" with a guessed port; a matching open socket makes the server lower its path MTU, detectable by whether a large ping reply comes back fragmented (Man, Zhou, Qian, CCS 2021).</li>
+</ul>
+
+<aside class="exam"><b>Exam note:</b> the lecturer said you should be able to compute the guessing probabilities yourself (guesses ÷ ID space, then × port space). Note the attacker's built-in <b>speed advantage</b>: the resolver must walk root → TLD → authoritative, while an attacker who triggered the query can start flooding replies at once. 0x20 and port randomization only help against <b>off-path</b> attackers — an on-path attacker simply sees the values. SAD DNS takes you "back to 2008": once the port is known, only the 16-bit ID is left.</aside>
+<aside class="class"><b>Domain hijacking ("sitting ducks"):</b> two sides can be taken over. (1) <b>Zone side:</b> the owner removes shop.example from their DNS-provider account but the registrar still lists that provider's name servers → Mallory adds shop.example to <i>her</i> account at the provider (no ownership check) and points it at her IP; the provider's server now answers with her records. (2) <b>Name-server side:</b> the domain of the DNS provider (dnsprovider.example) expires while shop.example still delegates to it → Mallory registers it, runs her own name server and controls every zone delegated there. 2017: a researcher registered an expired domain used as a name server for many .ph (Philippines) domains and could have redirected all of them. Less an "attack" than finding misconfigurations and buying what's below them.</aside>
+<h3 id="dnssec">DNSSEC</h3>
+<div class="def"><b>DNSSEC</b> authenticates DNS data with public-key signatures: zone operators <b>sign record sets</b> (RRSIG) with a private key; public keys and signatures are published in DNS; parent zones publish records linking to the child's key, forming a <b>chain of trust</b>; a validating resolver checks the chain from a trusted <b>root key</b> to the answer. It provides <b>data-origin authentication and integrity, not confidentiality</b>, and authenticates records, not a server connection.</div>
+<ul>
+<li><b>Accept or reject?</b> A legitimate A record with a valid RRSIG → secure, cache it. Mallory changes the address and reuses the original signature → signature fails → <b>bogus</b>, the validating resolver returns SERVFAIL.</li>
+<li><b>Why not encrypt records?</b> The goal is authenticity; DNS data is public and must stay cacheable; hiding a user's queries is a separate job (DoT/DoH).</li>
+<li><b>Deployment challenges:</b> resources (larger replies, crypto checks); incremental adoption (signing <i>and</i> resolver validation both needed; unsigned domains remain); operations (key rotation, signature expiry, <b>parent–child coordination</b> can cause outages — hard across many teams and subdomains); incentives (operators see too little benefit). All generic TLDs supported DNSSEC by Dec 2020; in 2020 ~90% of users used resolvers that requested DNSSEC records but only ~30% validated — requesting signatures isn't checking them.</li>
+<li><b>Limits:</b> outages and missing records still need recovery; unsigned zones are accepted as insecure; a <b>signed but wrong</b> record validates; key or registrar compromise lets attackers publish valid answers; name-server takeover of stale delegations. Protect signing keys and registrar accounts; remove stale delegations.</li>
+</ul>
+<aside class="class"><b>In class:</b> a forger who copies the original RRSIG onto a modified answer fails verification, so the validating resolver rejects it. DNSSEC would <b>not</b> have prevented the AWS outage (records were deleted, not forged) or name-server takeovers (the new owner signs validly). Many resolvers request signatures but skip validating them, probably for performance. Next lecture (security research) had no new exam content; the midterm followed on Wednesday.</aside>
+<h3 id="dns-privacy">DNS privacy</h3>
+<p>Seeing someone's DNS queries reveals a lot. <b>DNS over TLS (DoT, RFC 7858)</b> and <b>DNS over HTTPS (DoH, RFC 8484)</b> encrypt client ↔ recursive resolver traffic; the resolver still sees the queries, and its exchanges with authoritative servers aren't automatically encrypted.</p>
+<table class="t">
+<tr><th>Problem</th><th>Defense</th></tr>
+<tr><td>Forged reply poisons the cache</td><td>DNSSEC validation (for signed zones)</td></tr>
+<tr><td>Someone on the network reads Alice's queries</td><td>DoT / DoH (resolver can still read them)</td></tr>
+<tr><td>A bug deletes a service's records</td><td>Monitoring and restoring from a known-good version</td></tr>
+<tr><td>Mallory takes over an old name-server domain</td><td>Delegation cleanup; keep NS domains registered</td></tr>
+</table>
+<p><b>Why is it always DNS?</b> Everything needs names; caching makes bad records linger; many parties (resolvers, authoritative servers, registrars, operators); security adds moving parts. Weekend project: a Pi-hole for home DNS filtering.</p>
+<div class="qs" data-lec="L13"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L12.html"><span class="lab">← Lecture 12</span>Routing Security</a><a rel="next" class="next" href="L14.html"><span class="lab">Lecture 14 →</span>Security Research</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

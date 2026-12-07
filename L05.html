@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L05 Hashes &amp; Message Authentication · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html" aria-current="page" class="on"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a><ol class="subs"><li><a href="#new-threat-model-mallory">New threat model: Mallory</a></li><li><a href="#hash-functions">Hash functions</a></li><li><a href="#cryptographic-hash-properties">Cryptographic hash properties</a></li><li><a href="#birthday-paradox-and-birthday-attack">Birthday paradox and birthday attack</a></li><li><a href="#message-authentication-codes-macs">Message authentication codes (MACs)</a></li><li><a href="#order-matters-three-generic-compositions">Order matters: three generic compositions</a></li><li><a href="#building-macs-from-hashes-length-extension-and-h">Building MACs from hashes: length extension and HMAC</a></li><li><a href="#cbc-mac-and-authenticated-encryption">CBC-MAC and authenticated encryption</a></li><li><a href="#hash-applications">Hash applications</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 05</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l05" data-lec="5">
+<header><span class="num">Lecture 05</span><h2>Hashes &amp; Message Authentication</h2><p class="sub">Active attackers, integrity vs authenticity, cryptographic hash properties, the birthday bound, MACs, composition order, HMAC and length extension, authenticated encryption.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Define preimage, second-preimage and collision resistance.</li>
+<li>Explain the birthday bound and its effect on hash security.</li>
+<li>Identify common applications of hash functions.</li>
+<li>Explain why encryption alone does not provide integrity or authenticity.</li>
+<li>Build constructions that combine confidentiality, integrity and authenticity.</li>
+<li>Compare Encrypt-then-MAC, Encrypt-and-MAC and MAC-then-Encrypt.</li>
+<li>Explain why HMAC is needed and how it prevents length-extension attacks.</li>
+<li>Recognize authenticated-encryption modes and nonce-misuse risks.</li>
+</ul></div>
+
+<h3 id="new-threat-model-mallory">New threat model: Mallory</h3>
+<p>Last lecture's attacker was passive (Eve). Now <b>Mallory</b> actively manipulates traffic: modifies ciphertexts in transit, injects new messages or tags, replays old messages. <b>The attacker does not need to learn the plaintext to cause damage</b> (recall the "Pay me $900" bit flip).</p>
+<p>Encryption gives confidentiality only — not data integrity, not source authentication. Goal today: ensure data is not altered and comes from an authenticated source.</p>
+<table class="t">
+<tr><th>Integrity</th><th>Authenticity</th></tr>
+<tr><td>Has the data changed in an unauthorized way?</td><td>Did the message originate from the claimed source (or key holder)?</td></tr>
+<tr><td>File changed on disk; packet changed in transit; downloaded program modified</td><td>Packet came from Alice; update released by Microsoft; command came from the real controller</td></tr>
+</table>
+<p><b>Authenticity</b> is the property that a message came from its claimed source; <b>authentication</b> is the process of verifying it. Cryptographic integrity mechanisms <b>detect</b> tampering; they don't physically prevent it.</p>
+
+<h3 id="hash-functions">Hash functions</h3>
+<p>A hash function maps arbitrary-length input (the <b>preimage</b>) to a fixed-length <b>digest</b>: h : {0,1}* → {0,1}<sup>n</sup>. Basic properties: <b>compression</b>, <b>ease of computation</b>, <b>determinism</b>. Non-security uses: hash tables, checksums, error detection, file comparison.</p>
+<ul>
+<li><b>SHA-256</b> processes 512-bit blocks into a 256-bit digest using a <b>Merkle–Damgård</b> iterated construction: a fixed IV and the first block go through a compression function, the output chains into the next block, and the last output is the digest (looks a lot like CBC). SHA-2 is Merkle–Damgård; <b>SHA-3 uses a sponge</b>.</li>
+<li>Python: <code>hashlib.sha256()</code>, repeated <code>update()</code>, then <code>hexdigest()</code>; always 32 bytes = 256 bits.</li>
+<li><b>Why can the hash IV be fixed</b> (unlike cipher IVs)? Determinism: the same input must always give the same digest, or file comparison breaks. Randomness, when needed, is explicit application input (salts, L09).</li>
+</ul>
+<table class="t">
+<tr><th>Family</th><th>Output</th><th>Status</th></tr>
+<tr><td>MD2, MD4, MD5</td><td>128-bit</td><td><b>Broken</b> (MD5 was built for fast file comparison, so easy to brute force)</td></tr>
+<tr><td>SHA-1</td><td>160-bit</td><td><b>Broken</b> (chosen-prefix collision 2020, "SHA-1 is a Shambles"; NIST retired it 2022; Git moving off it)</td></tr>
+<tr><td>SHA-2</td><td>224/256/384/512</td><td>OK for now</td></tr>
+<tr><td>SHA-3</td><td>variable</td><td>OK for now</td></tr>
+</table>
+
+<h3 id="cryptographic-hash-properties">Cryptographic hash properties</h3>
+<dl class="defs">
+<dt>Preimage resistance (one-way)</dt><dd>Given y, it is hard to find any x with H(x) = y. A digest should not reveal its input; only brute force should work.</dd>
+<dt>Second-preimage resistance (weak / target collision resistance)</dt><dd>Given x, it is hard to find x′ ≠ x with H(x′) = H(x). A known input has no substitute with the same digest.</dd>
+<dt>Collision resistance (strong)</dt><dd>It is hard to find <i>any</i> distinct x, x′ with H(x) = H(x′). The attacker chooses both inputs.</dd>
+</dl>
+<ul>
+<li><b>Collision resistance ≠ no collisions.</b> Infinitely many inputs map to 2<sup>n</sup> outputs, so collisions must exist; they must be hard to find.</li>
+<li><b>Avalanche effect:</b> a tiny input change produces a large, unpredictable output change (SHA-256 of "ABCD" and "ABCE" share almost nothing). A useful sign, not a proof of collision resistance.</li>
+<li><b>Can you reverse a SHA-256 digest?</b> For high-entropy input, no — preimage search is infeasible. If the input comes from a small set (a 7-letter word, a common password), just hash every candidate. <b>Hashing alone does not make low-entropy secrets hard to guess.</b></li>
+</ul>
+
+<h3 id="birthday-paradox-and-birthday-attack">Birthday paradox and birthday attack</h3>
+<p>With 23 people in a room, the chance two share a birthday is about <b>50.7%</b>. For k random draws from N values: P(match) ≈ 1 − exp(−k(k−1)/2N); 50% at <b>k ≈ √(2N ln 2) ≈ 1.177 √N</b> (√365 × 1.177 ≈ 23).</p>
+<div class="def"><b>Implication:</b> a generic collision search on an n-bit hash needs about <b>2<sup>n/2</sup></b> evaluations — SHA-256 ≈ 2<sup>128</sup> — the square root of the output space, not 2<sup>n</sup>.</div>
+<table class="t">
+<tr><th>Classical collision</th><th>Chosen-prefix collision</th></tr>
+<tr><td>Find any H(i) = H(j)</td><td>Given two meaningful prefixes, find suffixes with H(p<sub>1</sub>‖s<sub>1</sub>) = H(p<sub>2</sub>‖s<sub>2</sub>) — far more dangerous: start from two useful documents</td></tr>
+</table>
+<div class="ex"><b>Flame (2012).</b> Windows malware whose authors forged a certificate with the same MD5 hash as an older legitimate one (chosen-prefix collision), so Microsoft's signature on the real certificate validated the fake one, making the malware appear Microsoft-signed. Prevention: retire weak hashes before attacks are practical; invalidate certificates that depend on them. A single demonstrated collision is enough for experts to declare a hash insecure.</div>
+
+<h3 id="message-authentication-codes-macs">Message authentication codes (MACs)</h3>
+<p>Idea: a keyed "seal". A MAC is a <b>keyed tag</b>: T = MAC<sub>K</sub>(M), with a shared key K. Alice sends (M, T); Bob recomputes MAC<sub>K</sub>(M) and accepts only if the tags match. Integrity: any change to M changes the tag. Authenticity: only key holders can make a valid tag.</p>
+<div class="def"><b>Confidentiality + integrity + authenticity</b> with <b>two separate keys</b> K<sub>E</sub> ≠ K<sub>M</sub>: C = E<sub>K<sub>E</sub></sub>(M), T = MAC<sub>K<sub>M</sub></sub>(C); send (C, T). Security goal — <b>existential forgery resistance</b>: Eve cannot produce a valid tag for any new message M′ without K<sub>M</sub>.</div>
+
+<h3 id="order-matters-three-generic-compositions">Order matters: three generic compositions</h3>
+<table class="t">
+<tr><th>Construction</th><th>Computation</th><th>Verdict</th></tr>
+<tr><td><b>Encrypt-then-MAC</b></td><td>C = E(M), T = MAC(C), send (C, T)</td><td><b>Recommended.</b> Bob verifies the tag over the transmitted ciphertext <i>before</i> decrypting; invalid data rejected early</td></tr>
+<tr><td><b>Encrypt-and-MAC</b></td><td>C = E(M), T = MAC(M), send (C, T)</td><td><b>Bad.</b> Tag over plaintext: the same M under the same K<sub>M</sub> gives the same T, revealing a repeated message; the MAC isn't bound to the ciphertext; Bob must decrypt first (used by SSH)</td></tr>
+<tr><td><b>MAC-then-Encrypt</b></td><td>T = MAC(M), C = E(M ‖ T)</td><td><b>Risky.</b> Receiver must decrypt unauthenticated data before verifying → padding and timing oracles (SSL/TLS CBC)</td></tr>
+</table>
+<div class="ex"><b>Lucky 13</b> (TLS 1.0–1.2 with CBC, MAC-then-Encrypt): sender MACs the plaintext, pads, CBC-encrypts (plaintext ‖ MAC ‖ padding). The server decrypts unauthenticated data; padding and MAC checks leak tiny timing differences; thousands of measurements give the attacker a yes/no oracle to guide guesses.</div>
+<p><b>Why verify before decrypting?</b> Decrypt-first processes attacker-controlled ciphertext, and its error behaviour and timing become an oracle. Verify-first authenticates the ciphertext, rejects invalid data early, and decryption only ever sees authenticated input.</p>
+
+<h3 id="building-macs-from-hashes-length-extension-and-h">Building MACs from hashes: length extension and HMAC</h3>
+<div class="ex"><b>Naive prefix MAC: MAC<sub>K</sub>(M) = H(K ‖ M)</b> — broken for Merkle–Damgård hashes. The digest <i>is</i> the final chaining state, so Eve can use the tag as the IV for further compression steps and compute H(K ‖ M ‖ pad ‖ M′) without knowing K: a <b>length- (message-) extension attack</b>. Bob verifies the extended message and accepts it. Never build a MAC by just prepending or appending a key and hashing.</div>
+<div class="def"><b>HMAC</b> = H((K ⊕ opad) ‖ H((K ⊕ ipad) ‖ M)), ipad = 0x36…, opad = 0x5C…. A keyed inner hash, then a keyed outer hash over that digest. The attacker only sees the outer digest, never the inner keyed state needed to extend. Design goals: use existing hashes unmodified, swap in a better hash easily, keep hash performance, be easy to use. Using two <i>different</i> pads matters: with none or the same one it would just be chaining again.</div>
+<p><b>SHA-3 aside:</b> the sponge construction absorbs all input into a state (rate r for input/output, hidden capacity c) and squeezes output; it is not chainable like Merkle–Damgård, so naive length extension doesn't apply.</p>
+<p><b>MAC-then-Encrypt and extension:</b> the tag inside the encryption can't be directly extended, but the decrypt-first oracle problem remains.</p>
+
+<h3 id="cbc-mac-and-authenticated-encryption">CBC-MAC and authenticated encryption</h3>
+<ul>
+<li><b>CBC-MAC:</b> run CBC and keep only the final block, which depends on the key and every plaintext block; that block is the tag. Gives integrity, not confidentiality. Use a separate key if CBC also encrypts; basic CBC-MAC is safest for fixed-length messages.</li>
+<li><b>CBC-MAC vs HMAC:</b> CBC-MAC needs careful IV, padding and length handling but may be faster for short fixed-length messages; HMAC avoids IV issues and length extension, needs no special padding, and performance depends on the hash. <b>Recommendation: HMAC for most uses.</b></li>
+<li><b>Authenticated encryption (AE / AEAD)</b> gives encryption and authentication together and specifies tag generation, nonce processing, <b>associated data</b> (authenticated but not encrypted, e.g. headers), verification behaviour, tag and key limits.</li>
+<li><b>CCM</b> (Counter with CBC-MAC): two passes — authenticate with CBC-MAC, encrypt with CTR. <b>GCM</b> (Galois/Counter Mode): a single pass — a CTR variant encrypts; the tag comes from multiplying ciphertext blocks by a key H in GF(2<sup>128</sup>), chained much like CBC. <b>ChaCha20-Poly1305</b>: stream cipher + polynomial MAC.</li>
+</ul>
+<aside class="warn"><b>Nonce misuse:</b> reusing a nonce/IV with the same key in CCM or GCM breaks <b>both</b> confidentiality and authenticity.</aside>
+
+<h3 id="hash-applications">Hash applications</h3>
+<ul>
+<li><b>File hashes</b>: verify downloads; identify Git objects.</li>
+<li><b>Commitments</b>: publish H(claim) now, reveal the claim later ("the sun will disappear tomorrow"); preimage resistance hides it until then.</li>
+<li><b>Hash authenticators</b>: the professor picks secret t and gives the class σ = H(t). If class is cancelled, TA Mallory relays t; the class checks H(t) = σ. Mallory can't fabricate t without inverting H. You must have received the original σ authentically.</li>
+<li><b>Hash chains</b>: give the class H<sup>26</sup>(t); to cancel on day d release H<sup>26−d</sup>(t). Values are ordered one-way authenticators (blockchains).</li>
+<li><b>Merkle trees</b>: commit to many items with one root; if leaf L3 changes, recompute only L3's hash, its parent (Hash 1-0), Hash 1 and the top hash (Git, Bitcoin, file systems).</li>
+<li><b>PRNGs</b>: hashes/HMAC inside standardized DRBGs — secret seed for random values, shared seed for stream encryption.</li>
+<li><b>Password storage</b> support: <b>fast hashes, especially MD5, are not password-storage functions</b> — use a specialized KDF (L09).</li>
+</ul>
+<div class="qs" data-lec="L05"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L04.html"><span class="lab">← Lecture 04</span>Symmetric Cryptography</a><a rel="next" class="next" href="L06.html"><span class="lab">Lecture 06 →</span>Asymmetric Cryptography</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

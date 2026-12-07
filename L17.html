@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L17 Access Control · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html" aria-current="page" class="on"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a><ol class="subs"><li><a href="#this-week-in-security">This week in security</a></li><li><a href="#protection-principles">Protection principles</a></li><li><a href="#access-control-basics">Access control basics</a></li><li><a href="#discretionary-access-control-dac">Discretionary access control (DAC)</a></li><li><a href="#mandatory-access-control-mac">Mandatory access control (MAC)</a></li><li><a href="#capabilities-and-the-confused-deputy">Capabilities and the confused deputy</a></li><li><a href="#information-flow-control">Information flow control</a></li><li><a href="#rbac-abac-and-ngac">RBAC, ABAC and NGAC</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 17</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l17" data-lec="17">
+<header><span class="num">Lecture 17</span><h2>Access Control</h2><p class="sub">Saltzer &amp; Schroeder's eight principles, subjects/objects/rights, reference monitors, access matrix, ACLs vs C-Lists, DAC and Unix permissions, the safety problem, MAC (SELinux, SEAndroid, AppArmor), confused deputies and capabilities, information flow (MLS, Bell-LaPadula, Biba, LOMAC, DIFC, Clark-Wilson), RBAC, ABAC, NGAC.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Explain and apply Saltzer and Schroeder's security principles.</li>
+<li>Express access control as subjects, objects, rights (SOR model) and draw an access control matrix.</li>
+<li>Explain the three properties of a reference monitor (tamperproof, complete mediation, simple enough to verify).</li>
+<li>Compare and contrast ACLs and C-Lists, and identify when to use them.</li>
+<li>Evaluate simple UNIX file access control policies with respect to file accesses.</li>
+<li>Compare and contrast MAC and DAC and relate the safety problem.</li>
+<li>Explain how capabilities address the confused deputy problem.</li>
+<li>Describe how to protect capabilities.</li>
+<li>Explain why policies with a least privilege goal are not verifiable.</li>
+<li>Evaluate simple information flow control policies (e.g., BLP, Biba).</li>
+<li>Explain why RBAC is different than groups.</li>
+</ul></div>
+
+<h3 id="this-week-in-security">This week in security</h3>
+<ul>
+<li><b>eMudhra CA compromise (Oct 2026):</b> eight intermediate CA keys chaining to browser-trusted roots were compromised. A P-384 private key should be 48 random bytes, but these keys were 4, 56, 66, 115, 155, 156, 230, 237 — each fits in <b>one byte</b>, so at most 256 guesses. The lecturer suspects the code called the random-number API wrongly and got one byte back (not confirmed). <b>Takeaway: strong crypto still needs unpredictable keys.</b></li>
+<li><b>php2shell (CVE-2026-109618/-109619, CVSS 4.0 9.2):</b> two PHP remote code execution bugs exposing WordPress, Drupal, LAMP stacks and shared hosting. Found with AI assistance (Wiz) in August, coordinated disclosure with PHP and cloud providers; the embargo leaked on 20 Oct, so PHP patched early on 21 Oct. Possibly another Log4Shell — watch how AI changes exploitation at scale.</li>
+</ul>
+<aside class="class"><b>In class:</b> NC State's CSC websites briefly broke (Cloudflare errors in Firefox but not curl) because an intermediate in their chain came from eMudhra — not one of the compromised keys, but browsers and Cloudflare blocked broadly while the scope was unknown. Many PHP sites (e.g. MyPack outside the campus network, the Dutch NCSC site) were taken offline pending patches. Mini Project 3 needs a VM — set it up early.</aside>
+
+<h3 id="protection-principles">Protection principles</h3>
+<p><b>Saltzer and Schroeder (1975)</b>, <i>The Protection of Information in Computer Systems</i>, name three categories of protection — unauthorized information <b>release</b>, unauthorized <b>modification</b>, unauthorized <b>denial of use</b> — i.e. confidentiality, integrity, availability. Their eight design principles are used to judge access-control designs:</p>
+<table class="t">
+<tr><th>Principle</th><th>Goal</th><th>Real-world failure</th></tr>
+<tr><td><b>1. Economy of mechanism</b></td><td>Keep the design small and simple: fewer places for bugs, easier to verify. Bad: a separate permission check in every endpoint — a fix can miss one path</td><td><b>XZ backdoor (2024):</b> malicious release scripts unpacked code hidden in test files and inserted it during the build; the complicated build path gave the attacker places to hide</td></tr>
+<tr><td><b>2. Fail-safe defaults</b></td><td>Deny unless explicitly granted; missing or incomplete policy must not expose data (cf. default-deny firewalls)</td><td><b>Power Apps (2021):</b> with OData feeds enabled, list permissions weren't enforced by default, exposing sensitive records; Microsoft changed the default</td></tr>
+<tr><td><b>3. Complete mediation</b></td><td>Check <b>every</b> access against the policy; an unchecked path or stale decision lets a subject bypass it. Bad: a download endpoint checks login but not ownership</td><td><b>First American (2019):</b> changing a document ID in the URL exposed other people's financial documents</td></tr>
+<tr><td><b>4. Open design</b></td><td>Don't rely on secrecy of the mechanism; assume attackers know the design, protect keys instead (vs security through obscurity)</td><td><b>TETRA:BURST (2023):</b> reverse-engineered secret police-radio ciphers had serious flaws, including deliberately weakened TEA1</td></tr>
+<tr><td><b>5. Separation of privilege</b></td><td>Require two <b>independent</b> conditions/authorities, so one compromised credential isn't enough (e.g. two deployment approvers, 2FA)</td><td><b>Ronin bridge (2022):</b> withdrawals needed 5 validator signatures; compromised Sky Mavis access supplied four plus a delegated fifth — signatures that aren't independent add little</td></tr>
+<tr><td><b>6. Least privilege</b></td><td>Give each program and user only the privileges its task needs; limits damage from mistakes and attacks (ordinary accounts by default, elevate only when needed)</td><td><b>Microsoft SAS token (2023):</b> a public training-data link granted read/write/delete on a whole storage account including private backups</td></tr>
+<tr><td><b>7. Least common mechanism</b></td><td>Minimize mechanisms shared by and depended on by many users; shared mutable state creates unintended information paths</td><td><b>ChatGPT (Mar 2023):</b> a shared Redis connection pool plus a cancellation bug delivered one user's responses (chat titles) to another</td></tr>
+<tr><td><b>8. Psychological acceptability</b></td><td>Make the secure way understandable and practical, or users will bypass it; controls must stay usable under abuse</td><td><b>Uber MFA fatigue (2022):</b> repeated push prompts until a contractor approved one</td></tr>
+</table>
+<div class="ex"><b>Apply the principles:</b> a deployment tool shares one admin token across the team, enables new plugins by default, and tells users to disable checks after an error. Fixes: (1) individual, scoped credentials — least privilege and least common mechanism; (2) explicit plugin approval — fail-safe defaults; (3) usable recovery that doesn't disable checks — psychological acceptability.</div>
+<aside class="class"><b>In class:</b> on separation of privilege a student suggested mutual TLS; the lecturer noted that's one authentication per side rather than two independent conditions for one action — 2FA is the cleaner example. Psychological acceptability: forced password changes every semester across ~20 apps push people without a password manager toward sticky notes, arguably <i>reducing</i> security. Least common mechanism returns with Spectre/Meltdown (shared caches) in the OS lecture.</aside>
+
+<h3 id="access-control-basics">Access control basics</h3>
+<dl class="defs">
+<dt>Subjects</dt><dd>Active entities that act: users, processes, services.</dd>
+<dt>Objects</dt><dd>Passive entities acted on: files, devices, records.</dd>
+<dt>Rights</dt><dd>Actions a subject may perform on an object: read, write, execute… "Alice (subject) can read (right) file.txt (object)."</dd>
+<dt>Protection state</dt><dd>What each subject can do to each object — the access control policy.</dd>
+<dt>Reference monitor</dt><dd>Trusted enforcement that intercepts each request, consults the protection state, and allows or rejects. A correct one guarantees: <b>complete mediation</b> (every access checked), <b>tamperproof</b> (can't be modified or bypassed), <b>verifiable</b> (small and simple enough to verify).</dd>
+<dt>Protection system</dt><dd>Protection state + operations that modify it + a reference monitor enforcing it.</dd>
+</dl>
+<div class="ex"><b>Exercise:</b> "A grading service updates Alice's assignment score." Subject = the <b>grading service process</b> (the active entity — not Alice); object = Alice's assignment score record; right = write (update).</div>
+<table class="t">
+<tr><th></th><th>File1</th><th>File2</th><th>Device1</th></tr>
+<tr><td><b>Alice</b></td><td>R, W</td><td>R</td><td>—</td></tr>
+<tr><td><b>Bob</b></td><td>R</td><td>—</td><td>R, W</td></tr>
+<tr><td><b>Carol</b></td><td>—</td><td>R, W</td><td>R</td></tr>
+</table>
+<p><b>Access control matrix:</b> rows = subjects S, columns = objects O, entries = rights; O(|S|×|O|) rules. Rarely stored whole because it's huge and sparse. Two decompositions of the same matrix:</p>
+<table class="t">
+<tr><th>Access control list (ACL)</th><th>Capability list (C-List)</th></tr>
+<tr><td>One list per <b>object</b> (a column): File1 → Alice {R, W}; Bob {R}. Answers "<b>who can access this object?</b>" Easy to review/revoke per object</td><td>One list per <b>subject</b> (a row): Bob → File1 {R}; Device1 {R, W}. Answers "<b>what can this process access?</b>" Easy to see/limit a subject's authority</td></tr>
+</table>
+
+<h3 id="discretionary-access-control-dac">Discretionary access control (DAC)</h3>
+<div class="def"><b>DAC:</b> the <b>owner</b> of an object decides who may access it and with which rights, can change that policy at will, and can pass rights on (<b>delegation</b>). The most common model in general-purpose OSes: Unix file permissions, Windows NTFS ACLs (and sharing a Google Doc as viewer/editor).</div>
+<ul>
+<li><b>Unix:</b> each file has an owner, a group, and rwx bits for owner, group, others. <code>-rwxr-xr--</code>: <code>-</code> regular file (<code>d</code> = directory); owner rwx; group r-x; others r-- (see with <code>ls -l</code>).</li>
+<li><b>chmod</b> with octal digits owner/group/others, r = 4, w = 2, x = 1: <code>chmod 754</code> → 111 101 100 → <code>rwxr-xr--</code>; <code>chmod 644</code> → <code>rw-r--r--</code>.</li>
+<li><b>umask</b> removes bits from the mode a process requests at creation (inherited from the parent). Typical requests: files 0666, directories 0777. <code>umask 027</code>: directory 0777 → <b>0750</b> (no group write, nothing for others); <code>umask 002</code>: file 0666 → <b>0664</b>. (Bits are <b>cleared</b> — mode AND NOT mask — not subtracted: file 0666 with umask 027 → <b>0640</b>; "6 − 7" for others would be meaningless.)</li>
+</ul>
+<table class="t">
+<tr><th>Bit</th><th>On a file</th><th>On a directory</th></tr>
+<tr><td>r</td><td>Read contents</td><td>List names</td></tr>
+<tr><td>w</td><td>Modify contents</td><td>Create / delete entries</td></tr>
+<tr><td>x</td><td>Execute</td><td>Search / traverse</td></tr>
+</table>
+<div class="warn"><b>Caveats:</b> (1) <b>Traversal:</b> reaching a file needs <code>x</code> on <b>every</b> parent directory. (2) <b>Deletion</b> needs <code>w</code> and <code>x</code> on the <b>parent directory</b>, regardless of the file's owner or bits. (3) <b>First match wins:</b> if you're the owner, only the owner bits apply; else if in the group, only group bits; else other — classes are not combined and you don't fall back to more generous bits (an owner with <code>---</code> is denied even if others have <code>r</code>). (4) The same bits mean different things for files and directories.</div>
+<div class="def"><b>The safety problem:</b> given an initial protection state, a set of commands that modify it (create subject, grant, delegate…), and a right — can any allowed sequence ever give a subject that right on an object (reach an unsafe state)? For most DAC models this is <b>undecidable</b> (Harrison–Ruzzo–Ullman). Options: restrict the model (nobody does), test incrementally with constraints, or use a model whose safety is decidable.</div>
+<aside class="class"><b>In class:</b> classic real-world pitfall — adding a user or service to the <code>docker</code> group so it can use the Docker socket is effectively root: it can start a container that mounts the host filesystem. The bits look simple, but objects support many more operations than r/w/x, so working out who can actually access or delete something takes care.</aside>
+
+<h3 id="mandatory-access-control-mac">Mandatory access control (MAC)</h3>
+<div class="def"><b>MAC:</b> the <b>system</b> enforces a global policy that ordinary users cannot modify. Policies refer to <b>labels</b> on subjects and objects rather than named users and files; e.g. a CONFIDENTIAL user cannot read a SECRET file even if its owner "grants" read. <b>Avoids the safety problem:</b> users can't delegate beyond the policy or change labels, so with fixed labels and policy no user action can create forbidden access (floating labels break this). Not to be confused with a message authentication code.</div>
+<ul>
+<li><b>SELinux</b> (originally NSA): security contexts <code>user:role:type[:level]</code>. The policy defines access (what domains may do to object types), labels (types on processes and files) and transitions (when a process changes domain). Example: web server process <code>system_u:system_r:httpd_t:s0</code>, page <code>system_u:object_r:httpd_sys_content_t:s0</code>, rule <code>allow httpd_t httpd_sys_content_t:file { getattr open read };</code> — the server can read site files but gets no writes and no access to home directories, even if compromised. Real policies have tens of thousands of rules.</li>
+<li><b>SEAndroid:</b> SELinux on Android since 4.3, fully enforcing since 5.0; confines system daemons and apps, <b>including processes running as root</b>; apps run in restricted domains reinforcing the sandbox.</li>
+<li><b>AppArmor</b> (e.g. Ubuntu): per-application profiles like SELinux targeted mode, but rules use <b>paths</b> (<code>/srv/reports/** r,</code> and <code>/srv/exports/** rw,</code>) instead of types on inodes. Easier to configure, but path rules must handle renames and aliases, whereas SELinux labels stay with the inode.</li>
+</ul>
+<table class="t">
+<tr><th>DAC</th><th>MAC</th></tr>
+<tr><td>Owners control access and can delegate; flexible; safety undecidable in general</td><td>System policy limits access; users can't override, delegate or relabel; basic MAC can be shown never to reach an unsafe state</td></tr>
+</table>
+<aside class="class"><b>In class:</b> anyone who has deployed a non-trivial web server under SELinux knows the pain of writing rules — and how often admins end up allowing everything (or disabling it), which is why AppArmor's simpler path rules are popular. If you use Android, SELinux is running on your phone now.</aside>
+
+<h3 id="capabilities-and-the-confused-deputy">Capabilities and the confused deputy</h3>
+<p>Some workflows can't be enforced with object permissions alone: giving clients write access to the printer device in <code>/dev</code> lets them bypass the print queue. Instead a privileged <b>deputy</b> (a print server running as root) accepts requests from unprivileged clients and does the work, enforcing the workflow — but it must check that the <i>client</i> may request the operation, even when its own permissions allow it.</p>
+<div class="def"><b>Confused deputy:</b> a privileged service tricked into using <b>its own</b> permissions to access an object the client may not access. Normal: <code>lpr -Y -P /dev/printer1 ~user/document.pdf</code>; attack: <code>lpr -Y -P /etc/passwd ~user/document.pdf</code> — the print server overwrites the password file with its own rights. Deputies are necessary for many OS tasks and not inherently bad, but a common source of vulnerabilities (CSRF in web security is the same pattern).</div>
+<div class="def"><b>Capability:</b> an unforgeable tuple <b>(object, rights)</b>. The system checks whether the process holds a capability for the requested access, e.g. a worker holding <code>(submission.pdf, read)</code> can read that file and nothing else. <b>Does it remove the need for authentication?</b> Yes and no: possession authorizes the access, but authentication is still needed when <b>issuing</b> capabilities, and transfer, storage and delegation must be protected.</div>
+<table class="t">
+<tr><th>OS / system capabilities</th><th>Userspace capabilities (tokens)</th></tr>
+<tr><td>Stored where untrusted processes can't tamper: hardware tags, or the kernel's process control block; the OS mediates delegation and enforces policy</td><td>Held by untrusted processes, so protected cryptographically: <code>[o, R] ∥ HMAC<sub>k</sub>([o, R])</code> (k = verifier's secret). Common in distributed systems and the Web. Copying a token delegates access without mediation — unexpected sharing</td></tr>
+</table>
+<div class="ex"><b>Fixing the deputy:</b> an export service can read every student's submission. Before: <code>export("/submissions/bob/report.pdf")</code> — Alice names any path and the service uses its own rights. After: <code>export(read_cap_for_alices_submission)</code> — Alice can only obtain a capability for a submission she may read; the service uses <b>that</b> capability for the request; a guessed path creates no authority over Bob's file. <b>Why isn't this fixed everywhere?</b> Existing APIs take paths and use the service's own permissions; switching means changing interfaces, code and capability management, and the deputy must actually use the supplied capability.</div>
+
+<h3 id="information-flow-control">Information flow control</h3>
+<p>Access control leaves two problems. <b>(1) Protection vs security:</b> access control is <i>protection</i> — it checks which objects a program may touch, preventing accidents — but a Trojan running with your rights can use <b>permitted</b> accesses to copy data into a file others can read; allowed accesses don't guarantee secure information flows. <b>(2) Verifiable goals:</b> least privilege says "grant only what's necessary", but what is necessary? Observed accesses may miss legitimate behaviour, and buggy or malicious accesses aren't legitimate, so <b>least privilege is not a verifiable goal</b> — verification needs a precise security goal. <b>Information flow control (IFC)</b> specifies where information may flow and gives models for verifying those flows.</p>
+<div class="def"><b>Multilevel security (MLS)</b> — the original MAC policy. Labels = sensitivity <b>level</b> (unclassified &lt; confidential &lt; secret &lt; top secret) + a <b>category set</b> (NUC, INTEL, CRYPTO) enforcing <b>need to know</b>. Subjects carry their clearance/operating level; objects their classification. Label A <b>dominates</b> B if A's level ≥ B's <b>and</b> A's categories ⊇ B's. Labels form a <b>lattice</b>; e.g. (TOP SECRET, {}) does <b>not</b> dominate (SECRET, {NUC}) — it lacks NUC. (Not to be confused with defense in depth.)</div>
+<table class="t">
+<tr><th>Bell-LaPadula (secrecy)</th><th>Strict Biba (integrity)</th></tr>
+<tr><td><b>Simple security property — no read up:</b> read only if subject dominates object (level<sub>S</sub> ≥ level<sub>O</sub>, cats<sub>S</sub> ⊇ cats<sub>O</sub>).<br><b>★-property — no write down:</b> write only if object dominates subject (level<sub>S</sub> ≤ level<sub>O</sub>, cats<sub>S</sub> ⊆ cats<sub>O</sub>).<br>Keeps secrets from flowing to lower classifications</td><td><b>No read down:</b> read only if object dominates subject (avoid lower-integrity inputs).<br><b>No write up:</b> write only if subject dominates object (protect higher-integrity outputs).<br>Keeps lower-trust data from contaminating higher-trust data — "a drop of sewage in a gallon of wine is sewage"</td></tr>
+</table>
+<ul>
+<li><b>Why the ★-property?</b> Without it, a subject allowed to read a secret could copy it into a lower-labelled object (exactly what a Trojan would do to exfiltrate).</li>
+<li><b>Why separate labels for secrecy and integrity?</b> They're independent: a public software update needs high integrity; secret data can come from an untrusted source.</li>
+<li><b>Biba example:</b> a high-integrity service can't read an untrusted upload and then write a trusted database under the same fixed label. Strict Biba prevents contamination but blocks a lot of useful work.</li>
+<li><b>Low-water mark (LOMAC):</b> reads of lower-integrity objects are <b>allowed</b>, but the subject's integrity <b>drops</b> to the lowest it has read (<b>self-revocation</b>), so it can no longer write higher-integrity outputs. Many low reads drag it to the bottom, so define a <b>floor</b>: deny reads that would drop it below a threshold.</li>
+<li><b>Decentralized IFC (DIFC):</b> applications define policies with <b>tags</b> instead of one central scheme; a label is a set of tags (subsets form a lattice; for secrecy {t1} may flow to {t1, t2}). Secrecy and integrity tags with different rules; <b>floating</b> labels change as data is read (like LOMAC), <b>fixed</b> labels reject disallowed flows; releasing secrecy needs explicit privilege. Example: ClamAV in HiStar — scanner and helper become tainted by user data and can't send to the network, update daemon or virus DB; a privileged <code>wrap</code> releases only the scan result to the terminal. Systems: HiStar, Asbestos, Flume, Weir/Aquifer (Android), Chromium flows, SCIFFS (serverless). Could suit editor plugins or AI assistants processing private files.</li>
+<li><b>Clark-Wilson (1980s, business/accounting):</b> Constrained Data Items (CDIs, e.g. balances) changed only by certified Transformation Procedures (TPs); Integrity Verification Procedures (IVPs) check CDIs; Unconstrained Data Items (UDIs, untrusted input) must be validated or rejected by a TP. If IVPs establish initial integrity and only TPs modify CDIs, every valid state leads to another valid state. 5 certification + 4 enforcement rules: authorized user–TP–CDI triples, separation of duty, audit records.</li>
+</ul>
+<div class="ex"><b>BLP worked example.</b> Bob: CONFIDENTIAL {INTEL}; Charlie: TOP SECRET {CRYPTO, NUC, INTEL}; Alice: SECRET {CRYPTO, NUC}. Doc A: CONFIDENTIAL {INTEL}; Doc B: UNCLASSIFIED {NUC}; Doc C: SECRET {CRYPTO}.<br>
+Can Bob read A? <b>Yes</b> — labels equal. Can Bob read B? <b>No</b> — level is fine but he lacks NUC. Can Charlie write A? <b>No</b> — writing down (TOP SECRET → CONFIDENTIAL) violates ★. Can Alice read C? <b>Yes</b> — SECRET ≥ SECRET and {CRYPTO, NUC} ⊇ {CRYPTO}. Can Alice write A? <b>No</b> — A doesn't dominate her (lower level, lacks her categories).</div>
+<aside class="exam"><b>Exam note:</b> the lecturer said the DIFC and Clark-Wilson details don't need to be memorized; BLP and Biba are the ones to evaluate. Always check <b>both</b> the level and the category set. A trick from class: a TOP SECRET subject can read an unclassified document under BLP, but a high-integrity OS update process should not ingest untrusted internet data under Biba — the same flow can be fine for secrecy and bad for integrity. Real systems apply different models to different parts (updates ≈ Biba, documents ≈ BLP). LOMAC analogy from class: a crawler drops itself into a sandbox before fetching web pages, and refuses non-TLS sites below its floor.</aside>
+
+<h3 id="rbac-abac-and-ngac">RBAC, ABAC and NGAC</h3>
+<p>Enterprises have hundreds or thousands of users, so <b>groups</b> collect identities for shared permissions. Problems: users belong to many groups; they don't need every privilege at once (least privilege should limit permissions to the current task); groups can't enforce constraints (no one acting as both student and instructor). Example: Alice is in both <i>teaching</i> and <i>audit</i>; an audit session needs the audit log, not grade-changing rights.</p>
+<div class="def"><b>Role-based access control (RBAC):</b> users act in a <b>job function</b>. A <b>role</b> is a collection of privileges for a function or affiliation. Two separate assignments: <b>user → role</b> and <b>role → permission</b> (Alice → Instructor → read submissions, update grades; Bob → Auditor → read audit log). Role permissions are stable; a user <b>activates a subset</b> of assigned roles in a <b>session</b>, gets the <b>union</b> of their permissions, and can end the session. <b>Why not just groups?</b> Group membership is static and always on; RBAC adds per-session activation and constraints.</div>
+<table class="t">
+<tr><th>RBAC constraint</th><th>Example</th></tr>
+<tr><td>Required inclusion</td><td>Employee must be active before Professor can be activated</td></tr>
+<tr><td>Static separation of duty</td><td>No user may be <b>assigned</b> both payment requester and payment approver</td></tr>
+<tr><td>Dynamic separation of duty</td><td>A <b>session</b> cannot activate both conflicting roles</td></tr>
+<tr><td>Cardinality</td><td>A session may activate at most three roles from a set (or limits on users per role)</td></tr>
+</table>
+<ul>
+<li><b>ABAC (attribute-based):</b> decisions are logical rules over attributes of the <b>subject</b> (enrolled course, role, device compliance), <b>object</b> (owner, course, classification), <b>operation</b> (read submission, update grade) and <b>environment</b> (time, location, deadline). "Allow editing if the caller owns the submission, is enrolled in its course, and the deadline hasn't passed." More flexible than RBAC; this is the BeyondCorp / zero-trust style of decision.</li>
+<li><b>NGAC (NIST Next Generation Access Control):</b> roles and attributes in one <b>policy graph</b>. <b>Assignments</b> place users and objects in attribute hierarchies; <b>associations</b> (allow rules) grant rights through attributes, inherited by members; <b>prohibitions</b> (deny rules) carve exceptions; <b>obligations</b> change the policy when matching events occur. E.g. Alice ∈ HR inherits read/write on /hr-docs; Bob ∈ Eng ⊂ Company inherits read on /public.</li>
+</ul>
+<aside class="class"><b>In class</b> (covered at the start of Lecture 18): without roles, managing per-user permissions doesn't scale — the lecturer's German university had staff permanently reprogramming door locks for every new keycard. Groups fall short: an intern needing one server shouldn't join "server admins", and groups can't stop someone who may <i>submit</i> travel requests from also being in the group that <i>approves</i> them (separation of duty). Required inclusion example: a professor first activates Employee (to reach the internal network), then Professor (to access grades). NGAC obligation example: when HR asks Bob for documents, an event grants Bob write access to one HR folder. Wrap-up: no single model fits everything; some suit confidentiality, others integrity, and the most widely used (Unix DAC) lack verifiable security goals.</aside>
+
+<div class="sum"><b>Takeaway:</b> design protection with Saltzer &amp; Schroeder's principles; model it as subjects, objects and rights enforced by a tamperproof, always-invoked, verifiable reference monitor. DAC (owners delegate, e.g. Unix bits) is flexible but its safety is undecidable; MAC (system labels, e.g. SELinux) can be verified. Capabilities stop confused deputies by making clients hand over authority rather than names. Access control is protection, not security: IFC models (BLP no read up / no write down; Biba no read down / no write up) state verifiable flow goals. RBAC adds roles, sessions and constraints beyond groups; ABAC and NGAC generalize to attributes and policy graphs. The most commonly used models lack verifiable security goals.</div>
+<div class="qs" data-lec="L17"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L16.html"><span class="lab">← Lecture 16</span>Intrusion Detection Systems</a><a rel="next" class="next" href="L18.html"><span class="lab">Lecture 18 →</span>Operating Systems</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

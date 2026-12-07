@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L15 VPNs, Firewalls &amp; Tunnels · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html" aria-current="page" class="on"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a><ol class="subs"><li><a href="#firewalls">Firewalls</a></li><li><a href="#dmz-and-perimeter-limits">DMZ and perimeter limits</a></li><li><a href="#vpn-fundamentals">VPN fundamentals</a></li><li><a href="#tunnels-at-different-layers">Tunnels at different layers</a></li><li><a href="#ipsec">IPsec</a></li><li><a href="#wireguard">WireGuard</a></li><li><a href="#tailscale">Tailscale</a></li><li><a href="#zero-trust-and-beyondcorp">Zero trust and BeyondCorp</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 15</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l15" data-lec="15">
+<header><span class="num">Lecture 15</span><h2>VPNs, Firewalls &amp; Tunnels</h2><p class="sub">Firewall policies (default deny, rule order, stateless vs stateful), DMZs, perimeter limits; VPN types, tunneling, split tunnels, commercial VPNs; SSH tunnels, OpenVPN, IPsec (AH/ESP, transport/tunnel); WireGuard; Tailscale; zero trust and BeyondCorp.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Define and compare stateless and stateful firewalls.</li>
+<li>Write a firewall policy (stateless or stateful) for a set of requirements, and evaluate a policy against a given packet.</li>
+<li>Explain the concept of a DMZ and the trade-offs of two common ways to build one.</li>
+<li>Identify limitations of perimeter firewalls.</li>
+<li>Identify and explain the main types of VPNs.</li>
+<li>Describe the advantages and disadvantages of a split VPN.</li>
+<li>Explain WireGuard's security principles.</li>
+<li>Outline Tailscale's added features over WireGuard, and what its coordination server is trusted to do.</li>
+<li>Explain the principles of zero trust and how Google's BeyondCorp implements them.</li>
+</ul></div>
+
+<h3 id="firewalls">Firewalls</h3>
+<p>A firewall <b>filters traffic based on a policy</b> — access control over traffic: each packet or connection is accepted or denied. Often also: logging (forensics, compliance, SLA evidence), flagging for intrusion detection, QoS, NAT and VPN termination on the same box.</p>
+<ul>
+<li><b>Policies match packet header fields</b> (action, source IP/port, destination IP/port, protocol, comment), at the transport protocol (TCP/UDP), not the application protocol. Example: HTTP allowed out to any host, but inbound only to the web server.</li>
+<li><b>Why IP addresses, not hostnames?</b> The packet carries an address, not a name; resolving names per packet is slow and DNS can be spoofed; one name can map to many addresses (CDNs).</li>
+</ul>
+<table class="t">
+<tr><th>Default accept (denylist)</th><th>Default deny (allowlist)</th></tr>
+<tr><td>Rules list what's explicitly disallowed; anything you forgot to block is allowed</td><td>Rules list what's explicitly allowed; anything you forgot to allow is blocked (and someone will complain)</td></tr>
+<tr><td>Less secure; functionality rarely breaks. Most host OSes default-accept outbound</td><td>More secure; may break things. Most organizations default-deny at the perimeter. This is the <b>fail-safe defaults</b> principle; a final <code>deny * * * * *</code> rule implements it</td></tr>
+</table>
+<div class="def"><b>Rule order:</b> policies are non-monotonic (mix allow and deny) and evaluated top to bottom — <b>first match, not best match</b>. Put frequently matched rules first for performance; order expresses exceptions ("deny this /24, then allow the rest of the /16").</div>
+<div class="ex"><b>Exercise:</b> workstation 10.0.1.5 sends TCP to 198.51.100.14:80.<br>Policy A: 1 allow * → 10.0.0.10:80/TCP; 2 deny * * * *; 3 allow 10.0.1.0/24 → *:80/TCP → <b>denied by rule 2</b>, which shadows rule 3.<br>Policy B: 1 allow * → 10.0.0.10:80/TCP; 2 allow 10.0.1.0/24 → *:80/TCP; 3 deny → <b>allowed by rule 2</b>.<br>Method: check each rule's source, destination (CIDR), port and protocol in order; the first full match decides.</div>
+<table class="t">
+<tr><th>Stateless (packet filter)</th><th>Stateful</th></tr>
+<tr><td>Each packet in isolation; decisions use only header fields (addresses, ports, protocol, TCP flags)</td><td>Tracks connections over time; can use history ("part of an established session"). UDP/ICMP get pseudo-connections (a reply from the right address/port within a timeout counts as established)</td></tr>
+<tr><td>Replies approximated by "ACK bit set" (every TCP packet but the first SYN has ACK): you must write reply rules yourself, e.g. <code>allow 10.0.0.10:80 → * TCP ACK</code></td><td>One rule — <code>allow * * TCP established</code> — handles all replies; "established" is decided from packets the firewall saw, not anything the sender controls</td></tr>
+<tr><td>+ Very fast, no per-connection memory, can't exhaust a state table</td><td>+ Simpler rules; more secure (replies must match a real connection); protocol helpers (FTP data channels)</td></tr>
+<tr><td>− Complex rules; less secure (ACK scanning, spoofed "replies"); struggles with multi-connection protocols like FTP</td><td>− Slower, memory per connection; <b>the state table is a DoS target</b> (SYN flood)</td></tr>
+</table>
+<div class="ex"><b>Attacking a stateless policy:</b> the rule <code>allow * :80 → 10.0.1.0/24 * TCP ACK</code> lets an Internet attacker send <i>any</i> TCP packet with source port 80 and ACK set to any workstation and port — it needn't belong to a connection. Closed or open ports answer RST, revealing hosts: exactly an <b>ACK scan</b> (L10). A stateful firewall drops it — it never saw the connection.</div>
+<p><b>Cloud:</b> AWS security groups are stateful (attached to instances); network ACLs are stateless (attached to subnets), so return traffic must be allowed explicitly.</p>
+<div class="sum"><b>Writing policies:</b> first match wins, so order matters; end with default deny; <b>clients use random source ports</b>, so match on the <b>destination</b> port and allow established replies.</div>
+
+<aside class="class"><b>In class:</b> because firewalls sit where all traffic passes, they also do logging, flagging suspicious traffic, quality of service (prefer Zoom over BitTorrent), NAT and VPN termination on the same box. <b>Why IPs, not hostnames, in rules?</b> The packet carries only an address; matching a name would need a DNS lookup per decision (slow, spoofable), and one name maps to many addresses. Worked rule-order example: a workstation in 10.0.1.0/24 sends TCP out — under policy A it misses the specific allow and hits <code>deny * * * *</code> → dropped; under policy B rule 2 (src 10.0.1.0/24) matches first → allowed, the final deny is never reached. Put frequently-hit rules near the top for speed. <b>Match on destination port</b>, since source ports are random. Attack on a stateless "allow TCP with ACK set" rule: forge ACK packets (ACK scan) to map internal hosts; a stateful firewall drops them because no handshake was seen. Stateful firewalls even track pseudo-connections for UDP/ICMP.</aside>
+<h3 id="dmz-and-perimeter-limits">DMZ and perimeter limits</h3>
+<p>A <b>DMZ</b> (demilitarized zone, screened subnet, perimeter network) is a <b>semi-trusted</b> segment for public-facing servers (web, mail, DNS) that talk to both the Internet and the internal network. If a DMZ server is compromised, the attacker still faces a firewall before the LAN — segmentation by trust level.</p>
+<table class="t">
+<tr><th>Two firewalls (back to back)</th><th>Three-legged firewall</th></tr>
+<tr><td>Internet → outer firewall → DMZ → inner firewall → LAN</td><td>One firewall with three interfaces: Internet, DMZ, LAN</td></tr>
+<tr><td>+ Defense in depth (defeat two devices); can use two vendors so one vulnerability doesn't open both; simpler policy per firewall</td><td>+ One device: cheaper, simpler to deploy; all policy in one place</td></tr>
+<tr><td>− More hardware, cost and management</td><td>− Single point of failure (compromise or misconfiguration exposes DMZ and LAN); one larger, complex ruleset</td></tr>
+</table>
+<p><b>Practical issues:</b> the perimeter is blurry (remote work, VPNs, Wi-Fi, cloud, SaaS); every access point must be protected (one forgotten test server or contractor link bypasses all); hard to debug and keep consistent; rules accumulate (easy to add, scary to remove); seen as an impediment ("just open port X").</p>
+<p><b>Limitations of perimeter firewalls:</b> ports no longer identify applications (everything is HTTPS on 443, QUIC on UDP 443 — partly a consequence of firewalls); encryption hides content; no help once the attacker is inside (laptop infected elsewhere, phishing attachment, lateral movement in a flat network, malicious insiders); outbound is usually wide open (exfiltration over HTTPS and DNS); misconfiguration; the firewall itself is attack surface. <b>The perimeter model assumes everything inside is trustworthy and everything outside isn't — attackers need only one foothold.</b></p>
+
+<aside class="class"><b>In class:</b> two firewalls = defense in depth (an attacker must beat both; use two vendors so one vendor's bug isn't fatal) and simpler per-firewall rules, but more cost/hardware. Three-legged = one cheaper device, but a single point of failure and a bigger, more complex rule set. Annoyed remote workers ask for rules to be removed or bypass them (e.g. switch to mobile data). Companies filter inbound heavily but leave outbound wide open for SaaS, which helps an attacker who is already inside. The perimeter model gives every host inside the same trust — the core flaw zero trust addresses.</aside>
+<h3 id="vpn-fundamentals">VPN fundamentals</h3>
+<p>A <b>VPN</b> provides secure access to a private network over public links (intranet from outside, or joining separated networks), giving some combination of <b>confidentiality, integrity, mutual authentication</b>. It doesn't protect traffic after it leaves the tunnel or make endpoints trustworthy.</p>
+<table class="t">
+<tr><th>Institutional VPN</th><th>Commercial VPN</th></tr>
+<tr><td>Tunnel <b>into</b> an organization's network to reach internal services (file servers, licensed software, admin interfaces): Cisco AnyConnect, Palo Alto GlobalProtect, NC State's VPN</td><td>Tunnel <b>out</b> through a provider to the Internet: protect traffic on untrusted local networks, hide your IP from sites, appear in another country: NordVPN, ExpressVPN, Proton VPN, Mullvad</td></tr>
+</table>
+<dl class="defs">
+<dt>Client-to-gateway (remote access, "telecommuter")</dt><dd>A remote laptop tunnels to the enterprise VPN gateway.</dd>
+<dt>Gateway-to-gateway (site-to-site)</dt><dd>Branch gateways tunnel to each other; hosts send ordinary packets and only the gateways know a VPN exists.</dd>
+<dt>Mesh (client-to-client)</dt><dd>Every device tunnels directly to every other: lower latency (no hairpinning through HQ), no central bottleneck or single point of failure, but up to n(n−1)/2 tunnels needing keys and reachable endpoints (4 devices → 6). WireGuard leaves that to you; Tailscale solves it.</dd>
+</dl>
+<p><b>Tunneling</b> wraps one packet inside another, because Internet routers only understand ordinary IP: (1) Alice builds an inner packet to the internal mail server; (2) VPN software encrypts and authenticates it; (3) puts it in an outer packet addressed to the gateway; (4) the gateway unwraps, verifies, decrypts and forwards. A coffee-shop eavesdropper learns only the outer header (Alice ↔ gateway), packet sizes and timing — not which internal server or what was said.</p>
+<table class="t">
+<tr><th>Split tunnel (only org address ranges go through the VPN; NC State's is one)</th></tr>
+<tr><td><b>Advantages:</b> user privacy (the org doesn't see personal traffic); less load on the gateway (video streaming); faster access to the outside. <b>Disadvantages:</b> not all traffic is protected; users may falsely assume they're protected everywhere; the laptop is on two networks at once, and malware can bridge them.</td></tr>
+</table>
+<p><b>TunnelVision (2024, CVE-2024-3661):</b> which packets enter the tunnel is decided by the client's routing table, which the local network can influence. A rogue DHCP server sends <b>option 121</b> (classless static routes); more-specific routes beat the VPN's default route, so chosen traffic leaves outside the tunnel while the client still shows "connected". Affected most clients on Windows, macOS, iOS, Linux (Android ignores option 121). Mitigations: enforce VPN-only with host firewall rules, ignore DHCP routes while connected, isolated network namespaces. (TunnelCrack 2023 abused the route to the VPN server.)</p>
+<p><b>Commercial VPNs move trust, they don't remove it.</b> They protect against local eavesdroppers and your ISP seeing which sites you visit (DNS, SNI) and sites learning your IP/location. They don't protect against the provider (who now sees what the ISP did), cookies/accounts/fingerprinting, or malware and phishing. With most traffic already HTTPS, they mainly hide metadata — worth it only if you trust the provider more than the local network and ISP.</p>
+
+<aside class="class"><b>In class:</b> a VPN "flips" the firewall idea — block everything, then allow traffic through authenticated tunnels. It gives confidentiality, integrity and mutual authentication <b>only inside the tunnel</b>; an attacker inside the destination network still sees traffic after it exits. Mesh (client-to-client): lower latency (no hairpin through a gateway) and no central bottleneck, but n devices need n(n−1)/2 tunnels and keys (4 devices → 6). A coffee-shop eavesdropper sees only the outer header (Alice ↔ VPN gateway), packet sizes and timing — not the mail-server IP, protocol or data. Split tunnel: the client's routing table decides; better privacy and less gateway load, but not all traffic is protected, users may wrongly assume it is, and malware can exfiltrate via the non-VPN path. Commercial VPNs move trust from your ISP to the VPN provider; cookies/fingerprinting, malware and phishing still work.</aside>
+<h3 id="tunnels-at-different-layers">Tunnels at different layers</h3>
+<table class="t">
+<tr><th>Tunnel</th><th>Layer</th><th>Carries / runs in</th><th>Notes</th></tr>
+<tr><td>SSH port forwarding</td><td>Application</td><td>TCP streams to chosen ports; user space</td><td>Quick, per-port, no admin rights</td></tr>
+<tr><td>OpenVPN</td><td>TLS over UDP/TCP</td><td>IP packets or Ethernet frames; user space (+ optional kernel module)</td><td>One port; works through NAT and restrictive firewalls</td></tr>
+<tr><td>IPsec</td><td>Network</td><td>IP packets; kernel</td><td>Standardized; built into most OSes and network gear</td></tr>
+<tr><td>WireGuard</td><td>Network, over UDP</td><td>IP packets; kernel (Linux)</td><td>Small, fast, opinionated</td></tr>
+<tr><td>PPTP</td><td>GRE + TCP control</td><td>IP packets</td><td><b>Broken</b> (MS-CHAPv2 cracked 2012) — don't use</td></tr>
+</table>
+<p>Tunnels carrying IP packets look like a network interface, so every application is protected; TCP-stream tunnels protect only the connections you set up.</p>
+<ul>
+<li><b>SSH local forwarding:</b> <code>ssh -L 9999:www.csc.ncsu.edu:80 -N myhost.csc.ncsu.edu</code> — localhost:9999 is carried to myhost, which connects to the web server; the server sees an on-campus source (myhost), so NC-State-only pages work; the myhost → server hop is outside the tunnel. <b>Dynamic forwarding</b> (<code>ssh -D 9999</code>) = a SOCKS proxy. <b>Remote forwarding</b> (<code>ssh -R</code>) lets an inside host expose a port to the outside over an outbound connection — a firewall allowing outbound SSH lets inbound access in.</li>
+<li><b>OpenVPN:</b> TLS handshake authenticates peers (usually certificates) and derives keys; IP packets travel over the TLS channel; runs on TCP 443 and looks like HTTPS when IPsec is blocked; NAT-friendly; server-only or mutual auth. Trade-offs: user-space copying costs throughput (data-channel offload helps); <b>TCP-over-TCP</b> — both layers retransmit after loss and performance collapses, so prefer UDP.</li>
+</ul>
+
+<aside class="class"><b>In class:</b> SSH port forwarding is handy for admins: ssh to a server you have an account on inside NC State and forward a port, so an internal website sees the request coming from that server. OpenVPN runs in user space, so every packet crosses kernel ↔ user space (a latency cost); run it over UDP when you can — TCP-over-TCP reconnects and is slower — but TCP 443 helps it look like HTTPS and get past ISPs blocking IPsec. Don't use PPTP; its crypto is broken.</aside>
+<h3 id="ipsec">IPsec</h3>
+<p>Security at the IP layer, below TCP/UDP: every application protected without modification. An IETF <b>suite</b> of protocols and algorithms built into Windows, macOS, iOS, Android, Linux, BSD, routers and firewalls. Selectively provides confidentiality, integrity, data-origin authentication and replay protection.</p>
+<ul>
+<li><b>Architecture:</b> the <b>Security Policy Database (SPD)</b> says which traffic to protect and how; key management by pre-shared keys or <b>IKE</b> (Internet Key Exchange; IKEv2 2005/2014) authenticates peers and negotiates keys, producing <b>security associations (SAs)</b> — keys, algorithms and counters for <b>one direction</b> (two-way needs ≥ 2 SAs) — stored in the <b>SA Database (SAD)</b> and used by ESP or AH per packet. The SPI field selects the SA.</li>
+<li><b>Transport mode:</b> end hosts protect the payload; the IPsec header goes between the original IP header and TCP; small overhead; original addresses visible. Host-to-host (servers in a data center).</li>
+<li><b>Tunnel mode:</b> gateways protect the entire original packet inside a new packet with a new IP header (gateway to gateway); with ESP, observers can't see which inner hosts talk. Used for VPNs (a client can act as its own gateway).</li>
+<li><b>AH (Authentication Header):</b> integrity and data-origin authentication via a MAC over the payload and the <b>immutable IP header fields</b> (addresses authenticated too). Mutable fields (TTL, header checksum) are zeroed for the MAC. <b>NAT rewrites the source address, so AH's MAC fails: AH can't traverse NAT.</b></li>
+<li><b>ESP (Encapsulating Security Payload):</b> confidentiality, integrity and authentication of the payload (encrypted: payload through Next Header; authenticated ICV: ESP header through Next Header) but <b>not the outer IP header</b>. Encrypting TCP/UDP headers is good (observers learn less) and bad (path firewalls can't filter on ports; monitoring sees less). "Null" encryption = integrity only. Modern ESP uses AES-GCM or ChaCha20-Poly1305. Padding can hide payload length. Any mode × protocol combination is possible (four options).</li>
+<li><b>In practice:</b> ESP has no ports, so NATs can't track it — <b>NAT-T</b> wraps ESP in UDP 4500 (IKE detects NAT automatically). IPsec tries to be "everything for everybody": complicated, obscure configuration; ~400,000 lines in a typical Linux setup; often deployed insecurely (weak pre-shared keys). Once required for IPv6, only recommended since 2011.</li>
+</ul>
+
+<aside class="class"><b>In class:</b> the SPD/IKE/SAD details are "don't need to remember" — the point is that pre-WireGuard site tunnels had many moving parts. Remember the 2×2: <b>transport</b> mode inserts the AH/ESP header after the original IP header (end-to-end between hosts, e.g. servers in a data center); <b>tunnel</b> mode wraps the whole original packet behind a new IP header (gateway ↔ gateway), so the inner addresses are hidden with ESP. AH zeroes mutable fields (TTL, checksum) when computing its MAC, so those aren't protected; AH gives no confidentiality. IPsec tried to be everything for everybody (~400k lines in the example) and is still often deployed insecurely.</aside>
+<h3 id="wireguard">WireGuard</h3>
+<p>"Fast, modern, secure VPN tunnel" (Jason Donenfeld, NDSS 2017; Linux 5.6, 2020; some ideas grew out of a stealthy rootkit project). Layer 3 over UDP; <b>opinionated</b>: one protocol, one set of algorithms, almost no options; aims to replace IPsec and OpenVPN for most uses.</p>
+<div class="def"><b>Cryptokey routing:</b> a VPN is an association between peer public keys and the IP addresses each may use. Interface <code>wg0</code> has a private key, UDP listen port and a peer list; each <b>peer</b> = a public key (32-byte Curve25519 point) + <b>AllowedIPs</b> + optional endpoint. No IKE, no certificates, no policy database. AllowedIPs works both ways: <b>outbound</b>, the destination IP selects the peer to encrypt for; <b>inbound</b>, after decrypting, the source IP must be in that peer's AllowedIPs or the packet is dropped.</div>
+<div class="ex"><b>Exercise:</b> peer xTIB… allowed 10.192.122.3/32, 10.192.124.0/24; peer TrMv… allowed 10.192.122.4/32, 192.168.0.0/16. (1) A packet to 192.168.4.20 is encrypted for <b>TrMv…</b> (192.168.0.0/16). (2) xTIB… sending from 10.192.122.4 is <b>dropped</b> — that address belongs to TrMv….</div>
+<p><b>Security principles:</b> (1) easily auditable (~4,000 lines); (2) simple interface (like any network interface); (3) fixed-length header fields (no variable-length parsing); (4) static allocation and guarded state (no dynamic memory allocation for incoming packets); (5) <b>stealth</b> — silent unless the sender proves it knows the key; (6) solid, formally verified cryptography; (7) abuse resistance (resists DoS against its own handshake).</p>
+<p><b>Crypto:</b> Noise framework, <code>Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s</code> — Curve25519 ECDH, ChaCha20-Poly1305 AEAD, BLAKE2s hashing with HKDF; gives key secrecy, forward secrecy, mutual authentication, replay protection; handshake verified with Tamarin and CryptoVerif. <b>No cipher agility</b> — nothing to negotiate. Unlike TLS: negotiation is attack surface (FREAK, Logjam downgrades); if a primitive breaks, ship a new protocol version — at the cost that every deployment must upgrade.</p>
+
+<aside class="class"><b>In class:</b> worked example — your laptop sends to an IP inside peer 1's AllowedIPs → encrypted with peer 1's key and sent to its endpoint; an incoming packet whose source IP belongs to a different peer's AllowedIPs than the key that decrypted it is <b>dropped</b> (cryptokey routing). Stealthy: no reply at all to packets without a valid key, so it can't be pinged or scanned, and state tables can't be flooded. No cipher agility is deliberate: negotiation is attack surface (TLS downgrades); the whole Internet needs TLS negotiation for gradual rollout, but an end-to-end VPN can just ship "WireGuard v2" if its crypto ever breaks. Origin trivia: the author started from a stealthy kernel-rootkit exfiltration project.</aside>
+<h3 id="tailscale">Tailscale</h3>
+<p><b>Tailscale ≈ WireGuard + SSO identity + access control.</b> A WireGuard mesh needs someone to generate and distribute every device's public key, tell devices where the others are (even moving or behind NAT), decide who may join and talk to whom, and remove devices when people leave.</p>
+<ul>
+<li><b>Coordination server (control plane):</b> each device generates its own key pair (the <b>private key never leaves the device</b>), logs in through the org's identity provider (Google, Microsoft, OIDC/SAML), uploads its public key; the server pushes each device the public keys, endpoints and access rules it needs. <b>Data plane:</b> encrypted traffic flows peer to peer over WireGuard.</li>
+<li>Stable addresses in 100.64.0.0/10 (carrier-grade NAT range) + MagicDNS names; <b>NAT traversal</b> by hole punching; <b>DERP relays</b> forward encrypted WireGuard packets when no direct path works (they can't decrypt); subnet routers and exit nodes add client-to-gateway features.</li>
+<li><b>Identity-based networking:</b> keys linked to user identities; node keys expire (180 days default) forcing re-authentication; revocation in one place. Stolen laptop: plain WireGuard — remove its public key from every peer's config by hand; Tailscale — remove it once and the server pushes the change.</li>
+<li><b>Trust:</b> like a CA or KDC, the coordination server is a <b>trusted third party trusted to hand out the right public keys</b>. Compromised or coerced, it could add a node it controls and grant it access — but it can't decrypt traffic between existing devices (no private keys). Alternatives: <b>Headscale</b> (self-hosted; limited features, single tailnet); <b>Tailnet Lock</b> (GA June 2025) — customer-chosen signing nodes sign every node key and clients reject unsigned nodes, moving Tailscale's server out of the center of trust (still trust-on-first-use to bootstrap).</li>
+</ul>
+
+<aside class="class"><b>In class:</b> plain WireGuard in a mesh means every device holds every peer's public key, endpoint and IPs; revoking a compromised node means editing every config. Tailscale's coordination server distributes keys after SSO login and can revoke a node centrally; data still flows peer-to-peer. Trade-off: you now trust the coordinator to hand out the right public keys (open-source alternatives such as Headscale; Tailnet Lock lets your own trusted keys sign node keys).</aside>
+<h3 id="zero-trust-and-beyondcorp">Zero trust and BeyondCorp</h3>
+<p>The perimeter model — "a crunchy shell around a soft, chewy center" (Cheswick 1990) — grants trust by network location; a VPN puts you inside, where you can reach every internal service the network allows. The inside has repeatedly proven untrustworthy: worms' lateral movement (Code Red II), ransomware on flat networks, phishing footholds, compromised edge devices, insiders.</p>
+<div class="def"><b>Zero trust principles</b> (condensed from NIST SP 800-207): (1) all resources protected the same way regardless of network; (2) all communication secured, even on the corporate network; (3) access granted <b>per session, to one resource, with least privilege</b>; (4) dynamic policy using user identity, device state, behaviour, environment; (5) device health monitored continuously, unhealthy devices lose access; (6) authentication and authorization enforced strictly and repeatedly, not once at login; (7) collect telemetry to improve policy. <b>Zero trust doesn't mean no trust: trust is never granted by default and is re-checked per request.</b></div>
+<p><b>BeyondCorp (Google):</b> working from a coffee shop is no different from the office. Components: <b>device inventory database</b> (every managed device, owner, patch/config state); <b>device identity</b> (a certificate per device, in the TPM where possible); user/group database + SSO; an <b>access proxy</b> through which every internal app is published to the Internet; a <b>trust inferer</b> assigning each device a trust tier; an <b>access control engine</b> deciding each request from user, group, device tier and resource requirements; office networks treated as <b>unprivileged</b> like the Internet (Ward &amp; Beyer 2014).</p>
+<div class="ex"><b>A request:</b> Alice at a coffee shop opens codereview.corp.example.com → DNS resolves to the public access proxy (the app has no direct Internet route) → the proxy verifies her device certificate over TLS and her SSO login with phishing-resistant MFA → the access control engine checks her group, device trust tier and risk signals against code review's policy → the proxy forwards the authorized HTTP request (authorizing and logging per URL) or refuses. No VPN, no network access.</div>
+<table class="t">
+<tr><th>VPN in the cloud</th><th>Zero trust (BeyondCorp-style)</th></tr>
+<tr><td>Grants access to networks (IP ranges, ports)</td><td>Grants access to applications, one at a time</td></tr>
+<tr><td>Decided once, when the tunnel comes up; signals: login, maybe one posture check</td><td>Decided on every request; signals: user, groups, current device state, context</td></tr>
+<tr><td>Carries arbitrary IP, can't authorize individual requests; after compromise the attacker scans and moves laterally</td><td>Proxy understands HTTP, authorizes per URL and logs; after compromise the attacker reaches only what that user and device may use</td></tr>
+</table>
+<p>Relocating the gateway to a vendor cloud relocates the attack surface (the vendor cloud and the connector inside your network become the perimeter). <b>Zero trust is hard:</b> device inventory must be accurate; non-HTTP protocols (SSH, RDP, databases, printers) need tunneling or special proxies; legacy apps assume network trust; Google's migration took years. It doesn't solve authorized users or stolen sessions misusing allowed access, bulk data access by legitimate users, or AI agents acting with the user's full permissions.</p>
+<table class="t">
+<tr><th>Mechanism</th><th>Decides / protects</th><th>Main limitation</th></tr>
+<tr><td>Firewall</td><td>Which packets/connections pass</td><td>Allowed traffic can still contain attacks</td></tr>
+<tr><td>VPN / IPsec</td><td>Traffic between authenticated tunnel endpoints</td><td>A protected connection doesn't authorize application actions</td></tr>
+<tr><td>WireGuard</td><td>Binds authenticated peers to the source addresses they may use</td><td>Peer keys need distribution and revocation</td></tr>
+<tr><td>Tailscale</td><td>Connects device keys to identities, distributes policy</td><td>Depends on a trusted control plane</td></tr>
+<tr><td>Zero trust / BeyondCorp</td><td>Authorizes application requests by identity and device state</td><td>Authorized users and compromised sessions can still misuse access</td></tr>
+</table>
+<aside class="class"><b>In class:</b> BeyondCorp flow — Alice at a coffee shop → access proxy → access control engine checks her device certificate, SSO identity and the device inventory/trust score (e.g. reported stolen, or not seen for a year → deny) — and this happens <b>on every request</b>, not once per tunnel. A VPN moved to the cloud is still a VPN with the same trust boundary. Zero trust is hard: device inventory, non-HTTP protocols behind an HTTP proxy, legacy apps built on network trust, years of migration at Google. It doesn't stop an authorized user (or stolen session, or an AI agent with delegated keys) from abusing an app they can reach.</aside>
+<div class="qs" data-lec="L15"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L14.html"><span class="lab">← Lecture 14</span>Security Research</a><a rel="next" class="next" href="L16.html"><span class="lab">Lecture 16 →</span>Intrusion Detection Systems</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

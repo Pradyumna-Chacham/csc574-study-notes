@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L11 Transport Layer Security (TLS) · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html" aria-current="page" class="on"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a><ol class="subs"><li><a href="#what-tls-is-for">What TLS is for</a></li><li><a href="#the-simplified-ssl-protocol">The simplified SSL protocol</a></li><li><a href="#full-tls-1-2-style-handshake-four-phases">Full TLS (1.2-style) handshake: four phases</a></li><li><a href="#key-exchange-methods">Key exchange methods</a></li><li><a href="#attacks-and-what-tls-doesn-t-promise">Attacks and what TLS doesn't promise</a></li><li><a href="#performance-and-resumption">Performance and resumption</a></li><li><a href="#tls-1-3-rfc-8446-2018">TLS 1.3 (RFC 8446, 2018)</a></li><li><a href="#sni-and-privacy">SNI and privacy</a></li><li><a href="#certificate-verification-browsers-vs-apps">Certificate verification: browsers vs apps</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 11</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l11" data-lec="11">
+<header><span class="num">Lecture 11</span><h2>Transport Layer Security (TLS)</h2><p class="sub">Where TLS sits, the simplified SSL protocol, the four handshake phases, cipher suites and key exchange, the six session values, attacks and indicators, resumption, TLS 1.3, SNI, certificate verification in apps.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Identify where SSL/TLS resides in the stack and why.</li>
+<li>Explain the simplified SSL protocol presented in class.</li>
+<li>Identify, explain and compare key exchange methods.</li>
+<li>Explain and identify the six values generated for sessions.</li>
+<li>Explain server vs mutual authentication.</li>
+<li>Identify attacks that circumvent SSL/TLS, including cipher downgrade and truncation on SSLv2.</li>
+<li>Explain why TLS resumption is useful and how it works.</li>
+<li>Identify the significant changes in TLS 1.3.</li>
+<li>Explain SNI and its privacy concerns.</li>
+<li>Contrast certificate verification in browsers and mobile apps.</li>
+</ul></div>
+
+<h3 id="what-tls-is-for">What TLS is for</h3>
+<p>Wanted: selective traffic encryption/verification, <b>server-side authentication</b>, wide-scale implementation, transparency to users. <b>SSL</b> (Secure Socket Layer): v2 by Netscape 1995 (many flaws), v3 1996. <b>TLS</b>: RFC 1999, standardizing the protocol; now 1.3 (1.2 still common). Idea: replace socket creation with a "secure socket" to get authentication, confidentiality and integrity. <b>HTTPS = HTTP + TLS</b>; likewise IMAPS (993), POP3S (995), SMTP implicit TLS (465); STARTTLS upgrades an existing connection. HTTPS is port 443.</p>
+<div class="def"><b>Where does TLS sit?</b> Students say transport, session or application — the model can't say cleanly. Wermke: TLS needs application semantics, so application layer. van Oorschot: between application and transport. It <b>runs over TCP</b> and presents applications a secure, socket-like interface. Takeaway: OSI is a model; real protocols don't always fit it.</div>
+<p><b>Uses:</b> online commerce (no more plaintext card numbers), web services (credentials), real-time apps (VoIP, video), VPNs. <b>Provides:</b> server authentication via the certificate infrastructure; optional client authentication; session-key establishment for confidentiality and integrity; broad deployment with root CAs built into browsers. Modern browsers support TLS 1.2 and 1.3; SSL and early TLS are disabled.</p>
+<p><b>Why is client authentication rare?</b> Issuing and managing certificates for every user is cumbersome (reinstall your laptop and you'd need new certificates); once the user trusts the site via TLS, the site authenticates the user at the application layer (password login). Used in enterprise VPNs, sensitive APIs, corporate intranets, industrial control systems where devices can be provisioned. The trust is asymmetric: a public web server serves anyone, but you care a lot that it's really your bank.</p>
+
+<h3 id="the-simplified-ssl-protocol">The simplified SSL protocol</h3>
+<div class="ex"><ol>
+<li><b>Connect:</b> C → S: Hello, supported ciphers, random nonce R<sub>Client</sub>.</li>
+<li><b>Negotiate:</b> S → C: Hello, chosen cipher, <b>certificate</b>, R<sub>Server</sub>.</li>
+<li><b>Generate:</b> the client (after verifying the certificate) chooses a fresh shared secret <b>S</b> and sends E(K<sub>Server</sub><sup>+</sup>, S) plus a keyed hash of the handshake messages.</li>
+<li><b>Derive and verify:</b> the server decrypts S; both compute <b>K = f(S, R<sub>Client</sub>, R<sub>Server</sub>)</b>; the server sends its keyed hash of the handshake.</li>
+<li><b>Communicate:</b> E{Finish}; application data protected with session keys from K.</li>
+</ol>
+In short: <b>hellos negotiate settings; the certificate authenticates the server; S and fresh randoms derive session keys; Finished messages verify the transcript.</b></div>
+<p><b>Adding client authentication (mutual):</b> the server sends a <b>CertRequest</b>; the client sends its certificate and <b>Sig(K<sub>Client</sub><sup>−</sup>, handshake hash)</b>. <b>A certificate alone proves nothing</b> — the server must validate the chain to a CA it trusts and verify the signature to confirm possession of the private key.</p>
+
+<h3 id="full-tls-1-2-style-handshake-four-phases">Full TLS (1.2-style) handshake: four phases</h3>
+<p>Messages: client_hello → server_hello, certificate, server_key_exchange (opt.), certificate_request (opt.), server_hello_done → certificate (opt.), client_key_exchange, certificate_verify (opt.), change_cipher_spec, finished → change_cipher_spec, finished. The full protocol makes explicit and negotiable what the simple one fixed: separate key-exchange messages, optional client auth, explicit key activation, Finished authenticating the whole handshake.</p>
+<table class="t">
+<tr><th>Phase</th><th>What happens</th></tr>
+<tr><td><b>1. Establish capabilities</b></td><td><b>Client Hello</b> ("here's what I support"): protocol version, cipher suites, extensions, random R<sub>Client</sub>, session ID if re-establishment allowed. <b>Server Hello</b> ("here's what we'll use"): selected version, cipher suite, configuration, R<sub>Server</sub>, session ID. Try <code>curl -vk https://example.com</code></td></tr>
+<tr><td><b>2. Server authentication</b></td><td>Server certificate; optional key-exchange parameters; optional client-certificate request; <b>server_hello_done</b> — needed because the preceding messages are optional, so it marks the end of the server's flight</td></tr>
+<tr><td><b>3. Client key exchange</b></td><td>Client generates secret S and encrypts it with the server's public key (or sends its DH share); optionally its certificate + certificate_verify</td></tr>
+<tr><td><b>4. Finish</b></td><td>Generate the primary secret f(S, R<sub>C</sub>, R<sub>S</sub>); each side sends change_cipher_spec (activate keys) and finished (verify the transcript)</td></tr>
+</table>
+<p><b>Why negotiate suites?</b> Interoperability between old and new systems, and <b>cryptographic agility</b>: a weakened cipher can be dropped without breaking the Internet (like not planting a single crop everywhere). Contrast WireGuard/Tailscale, which hard-code one suite (L15). <b>Why does the server choose?</b> The client offers, the server makes the final choice: a public server faces many potentially malicious clients and shouldn't let one force a weak option; it can refuse to connect if nothing acceptable is offered.</p>
+<div class="def"><b>Cipher suites</b> specify key exchange, authentication, encryption algorithm, key length, mode and integrity (~90 defined). <code>openssl ciphers -v</code>: ECDHE-RSA-AES256-GCM-SHA384 → Kx=ECDH, Au=RSA, Enc=AESGCM(256), Mac=AEAD. <b>TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384_P384:</b> <b>ECDHE</b> = key exchange; ECDSA = authentication/signature; AES_256_GCM = cipher + mode; SHA384 = hash; P384 = curve.</div>
+<p><b>Extensions:</b> OCSP stapling (server includes a signed OCSP response so the client needn't contact the CA); ALPN (negotiate the application protocol); Certificate Transparency; SNI; 0-RTT. <b>HSTS</b> (HTTP Strict Transport Security) tells the browser to always use HTTPS for a site, preventing <b>SSL stripping</b> (downgrade to HTTP): on the first HTTPS visit the server sends the header, the browser caches it, later visits are forced to HTTPS.</p>
+
+<aside class="class"><b>In class:</b> a current TLS 1.3 handshake looks like TLS_AES_128_GCM_SHA256 with key exchange X25519MLKEM768 (elliptic-curve DH combined with a post-quantum KEM) and signature rsa_pss_rsae_sha256. You don't need to memorize such strings, but you should be able to read the parts: ECDHE/X25519 = key exchange, RSA/ECDSA = signature, AES-GCM = symmetric cipher and mode, SHA = hash. Your browser's stored HSTS entries are at chrome://net-internals/#hsts. If the client and server share no cipher suite, the connection fails.</aside>
+<h3 id="key-exchange-methods">Key exchange methods</h3>
+<table class="t">
+<tr><th>Method</th><th>Requirements / properties</th></tr>
+<tr><td><b>RSA</b></td><td>Server must have a certificate (RSA key); client encrypts S to it. Authenticated, <b>no forward secrecy</b></td></tr>
+<tr><td><b>Static DH</b></td><td>Server's DH parameters fixed in its certificate; no forward secrecy</td></tr>
+<tr><td><b>Ephemeral DHE</b></td><td>New DH keys per handshake, signed → <b>forward secrecy</b></td></tr>
+<tr><td><b>ECDH / ECDHE</b></td><td>Elliptic-curve variants; ECDHE is much faster than finite-field DH, gives forward secrecy, widely used</td></tr>
+<tr><td><b>Anonymous DH</b></td><td>DH parameters with <b>no authentication</b>, no certificate needed → vulnerable to MITM; rarely used</td></tr>
+</table>
+<p><b>RSA vs anonymous DH:</b> RSA requires a server certificate (PKI) and authenticates the server; anonymous DH requires nothing but authenticates no one. Prefer RSA (better: ECDHE with certificates) whenever identity matters; anonymous DH only where no PKI exists and attackers are passive.</p>
+<div class="def"><b>Six session values</b> derived from the primary secret K, R<sub>Client</sub> and R<sub>Server</sub> (k<sub>i</sub> = g<sub>i</sub>(K, R<sub>C</sub>, R<sub>S</sub>)): (1) client authentication (MAC) key, (2) client encryption key, (3) server authentication key, (4) server encryption key, (5) client encryption IV, (6) server encryption IV — two auth keys, two encryption keys, two IVs, separate per direction.</div>
+<p><b>Why isn't HTTPS default everywhere?</b> It now broadly is; legacy systems and misconfiguration remain. <b>Why don't servers authenticate clients with TLS?</b> Certificate enrollment and lifecycle at web scale is too hard.</p>
+
+<h3 id="attacks-and-what-tls-doesn-t-promise">Attacks and what TLS doesn't promise</h3>
+<ul>
+<li><b>Downgrade:</b> FREAK (RSA export keys), Logjam (DH). <b>Cross-protocol:</b> DROWN forces SSLv2 with weak modes. <b>BEAST:</b> chosen-plaintext via a Java applet, exploiting reuse of the last CBC block as the next IV. <b>CRIME / BREACH:</b> recover cookies when compression is used. <b>POODLE:</b> padding oracle from MAC-then-Encrypt. <b>Sweet32:</b> 64-bit block ciphers (3DES).</li>
+</ul>
+<div class="ex"><b>SSLv2 cipher downgrade:</b> SSLv2 didn't authenticate the hellos, so an active attacker could edit the cipher list Alice offered down to a weak one (even the null cipher). Fixed in SSLv3 by authenticating the transcript.<br>
+<b>Truncation attack:</b> SSLv2 used <b>TCP FIN</b> as the end-of-data signal, and the end of the protected stream wasn't authenticated. An on-path attacker drops the final encrypted record (the logout request) and injects a FIN; the stream looks complete and the server-side session stays valid. Threat model: a shared computer at an Internet café or library — the victim leaves thinking they logged out, and the next user reuses the session. Fixed in SSLv3 with an authenticated protocol-level closure message.</div>
+<p><b>Lock gone?</b> Browsers used to show a padlock for "secure"; Chrome now marks HTTP pages "Not secure" (since July 2018) and removed the positive badge — HTTPS is the unmarked baseline. HTTPS can't guarantee that no CA was compromised, the server uses strong ciphers and protects its keys, the app is free of CSRF/XSS/SQL injection, the site has no malicious code, or the domain isn't an IDN homograph. <b>TLS is a bare minimum, not proof a site is trustworthy.</b></p>
+
+<aside class="class"><b>In class:</b> the lecturer demoed badssl.com: self-signed certificates, weak DH groups, TLS 1.0 and 3DES are all refused or warned about by a modern browser. Why isn't HTTPS default everywhere? It largely is now: certificates used to cost money and need in-person identity checks, until Let's Encrypt made them free, and browsers now punish plain HTTP with "Not secure" instead of rewarding HTTPS with a padlock (a padlock suggested the site itself was safe).</aside>
+<h3 id="performance-and-resumption">Performance and resumption</h3>
+<ul>
+<li>AES-256-CBC: hundreds of MB/s; RSA-2048 signing: ~2,000 signatures/s (~0.5 ms each). Repeating a full handshake repeats the expensive public-key work.</li>
+<li><b>Session resumption:</b> both sides keep the preliminary secret S; a <b>session ID</b> identifies it; the client hello carries the session ID; both re-use S with <b>fresh R<sub>Client</sub>, R<sub>Server</sub></b> → a new K, so sessions aren't replayed. No certificate exchange or public-key operation. If either side forgot S, do a full handshake. Protect and expire cached S — stolen, it yields keys for resumed connections.</li>
+<li><b>Session vs connection:</b> a session (created by a full handshake) stores cipher suite, shared secret and peer identity and can outlive connections; a connection carries data with fresh randoms, traffic keys, IVs and sequence numbers, belongs to exactly one session, and ends with its transport connection.</li>
+</ul>
+
+<h3 id="tls-1-3-rfc-8446-2018">TLS 1.3 (RFC 8446, 2018)</h3>
+<ul>
+<li>Separates key agreement and authentication algorithms from cipher suites; removes weak suites.</li>
+<li><b>Mandates forward secrecy</b> with ephemeral (EC)DH.</li>
+<li><b>1-RTT handshake:</b> the client sends its key share in the ClientHello; the server replies with its share, certificate and Finished at once; HTTP GET follows after one round trip (TLS 1.2 ECDHE needed two).</li>
+<li><b>0-RTT resumption:</b> ClientHello + ticket (PSK) + key share + early data (HTTP GET) in the first flight. Caveats: compromise of the session-ticket key exposes 0-RTT data (rotate ticket keys, e.g. hourly); early data is <b>replayable</b>, so never allow it for non-idempotent actions like a bank-transfer POST.</li>
+</ul>
+
+<aside class="class"><b>In class:</b> resumption skips the certificate, the encrypted secret S and its decryption, saving about two message flights and the expensive RSA step. 0-RTT early data can be replayed: if a POST meaning "send Mallory $10" were allowed as early data, replaying it would send $20. So only idempotent requests like GET may use 0-RTT; anything else falls back to a 1-RTT handshake. This relies on web developers never putting state-changing actions behind GET.</aside>
+<h3 id="sni-and-privacy">SNI and privacy</h3>
+<p>HTTPS encrypts the request and full URL, but the hostname leaks. <b>Server Name Indication</b>, a ClientHello extension, names the requested host so <b>one IP can serve many HTTPS sites</b> with different certificates. Traditional SNI is cleartext, so observers read the hostname. ESNI encrypted just that field (key from DNS); <b>ECH (Encrypted Client Hello)</b> encrypts a whole ClientHelloInner inside a public ClientHelloOuter. Plain DNS lookups leak the hostname too, so encrypted DNS is also needed (L13).</p>
+
+<h3 id="certificate-verification-browsers-vs-apps">Certificate verification: browsers vs apps</h3>
+<p>TLS is an application-layer protocol that developers must use correctly. Pre-smartphone, a few heavily scrutinized apps (browsers) did TLS, with managed root stores. Now hundreds of thousands of apps do, many verifying certificates incorrectly; developers disable checks to accept self-signed certificates for testing and ship that to production. Then an attacker can present any certificate and intercept. <b>TLS cannot protect users when the application accepts an invalid certificate.</b></p>
+<aside class="class"><b>In class:</b> there are only about five widely used browsers, built by large teams, so their TLS gets a lot of scrutiny. There are hundreds of thousands of apps whose developers often just want the connection to work and switch certificate checks off.</aside>
+<div class="qs" data-lec="L11"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L10.html"><span class="lab">← Lecture 10</span>Introduction to Network Security</a><a rel="next" class="next" href="L12.html"><span class="lab">Lecture 12 →</span>Routing Security</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

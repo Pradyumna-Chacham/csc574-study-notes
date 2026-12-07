@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L08 Authentication Protocols · CSC 574</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Lectures">
+  <a class="brand" href="index.html">CSC/ECE 574 · Fall 2026</a>
+  <div class="grp">Foundations</div><ol><li data-lec="L01"><a href="L01.html"><span class="n">01</span><span class="t">Course Introduction</span><span class="pc"></span></a></li><li data-lec="L02"><a href="L02.html"><span class="n">02</span><span class="t">Security Fundamentals</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Cryptography</div><ol><li data-lec="L03"><a href="L03.html"><span class="n">03</span><span class="t">Introduction to Cryptography</span><span class="pc"></span></a></li><li data-lec="L04"><a href="L04.html"><span class="n">04</span><span class="t">Symmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L05"><a href="L05.html"><span class="n">05</span><span class="t">Hashes &amp; Message Authentication</span><span class="pc"></span></a></li><li data-lec="L06"><a href="L06.html"><span class="n">06</span><span class="t">Asymmetric Cryptography</span><span class="pc"></span></a></li><li data-lec="L07"><a href="L07.html"><span class="n">07</span><span class="t">Key Management</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Authentication</div><ol><li data-lec="L08"><a href="L08.html" aria-current="page" class="on"><span class="n">08</span><span class="t">Authentication Protocols</span><span class="pc"></span></a><ol class="subs"><li><a href="#foundations">Foundations</a></li><li><a href="#web-authentication">Web authentication</a></li><li><a href="#authentication-handshakes">Authentication handshakes</a></li><li><a href="#mutual-authentication-and-reflection">Mutual authentication and reflection</a></li><li><a href="#establishing-session-keys">Establishing session keys</a></li><li><a href="#scaling-kdcs-tickets-and-kerberos">Scaling: KDCs, tickets and Kerberos</a></li><li><a href="#federated-identity-oauth2-and-oidc">Federated identity: OAuth2 and OIDC</a></li><li><a href="#practice">Practice questions</a></li></ol></li><li data-lec="L09"><a href="L09.html"><span class="n">09</span><span class="t">User Authentication</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Network security</div><ol><li data-lec="L10"><a href="L10.html"><span class="n">10</span><span class="t">Introduction to Network Security</span><span class="pc"></span></a></li><li data-lec="L11"><a href="L11.html"><span class="n">11</span><span class="t">Transport Layer Security (TLS)</span><span class="pc"></span></a></li><li data-lec="L12"><a href="L12.html"><span class="n">12</span><span class="t">Routing Security</span><span class="pc"></span></a></li><li data-lec="L13"><a href="L13.html"><span class="n">13</span><span class="t">DNS Security</span><span class="pc"></span></a></li><li data-lec="L14"><a href="L14.html"><span class="n">14</span><span class="t">Security Research</span><span class="pc"></span></a></li><li data-lec="L15"><a href="L15.html"><span class="n">15</span><span class="t">VPNs, Firewalls &amp; Tunnels</span><span class="pc"></span></a></li><li data-lec="L16"><a href="L16.html"><span class="n">16</span><span class="t">Intrusion Detection Systems</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Systems & software</div><ol><li data-lec="L17"><a href="L17.html"><span class="n">17</span><span class="t">Access Control</span><span class="pc"></span></a></li><li data-lec="L18"><a href="L18.html"><span class="n">18</span><span class="t">Operating Systems</span><span class="pc"></span></a></li><li data-lec="L19"><a href="L19.html"><span class="n">19</span><span class="t">Software Vulnerabilities</span><span class="pc"></span></a></li><li data-lec="L20"><a href="L20.html"><span class="n">20</span><span class="t">Software Supply Chain Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Applications</div><ol><li data-lec="L21"><a href="L21.html"><span class="n">21</span><span class="t">Web Security</span><span class="pc"></span></a></li><li data-lec="L22"><a href="L22.html"><span class="n">22</span><span class="t">Mobile Security</span><span class="pc"></span></a></li><li data-lec="L23"><a href="L23.html"><span class="n">23</span><span class="t">Cloud Security</span><span class="pc"></span></a></li><li data-lec="L24"><a href="L24.html"><span class="n">24</span><span class="t">AI &amp; Agent Security</span><span class="pc"></span></a></li></ol>
+  <div class="grp">Privacy</div><ol><li data-lec="L25"><a href="L25.html"><span class="n">25</span><span class="t">Web &amp; Mobile Privacy</span><span class="pc"></span></a></li><li data-lec="L26"><a href="L26.html"><span class="n">26</span><span class="t">Anonymous Communication</span><span class="pc"></span></a></li></ol>
+  <p class="scope"><b>Midterm</b> covered L02–L13. The <b>final</b> (Wed Dec 9, 3:30pm) is cumulative, biased toward the second half; 60 min, 6 tasks, 50 points. Notes: one sheet (midterm), two sheets (final), calculator allowed.</p>
+</nav>
+<main>
+  <div class="crumb"><a href="index.html">CSC 574 Study Notes</a> / Lecture 08</div>
+  <div class="bar" role="group" aria-label="Practice question controls">
+    <button type="button" id="b-all" aria-pressed="true">All questions</button>
+    <button type="button" id="b-lo" aria-pressed="false">Course examples</button>
+    <button type="button" id="b-past" aria-pressed="false">Past papers</button>
+    <button type="button" id="b-none" aria-pressed="false">Notes only</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="b-reveal" aria-pressed="false">Show all answers</button>
+    <button type="button" id="b-done" aria-pressed="false">Hide done</button>
+    <span class="count" id="count"></span>
+  </div>
+<section class="lec" id="l08" data-lec="8">
+<header><span class="num">Lecture 08</span><h2>Authentication Protocols</h2><p class="sub">Credentials, identification vs authentication vs authorization, HTTP Basic/Digest and cookies, challenge–response design, replay / reflection / relay / offline guessing, session keys, KDCs and Kerberos, OAuth2 and OIDC.</p></header>
+
+<div class="obj"><h3 id="learning-objectives">Learning objectives</h3><ul>
+<li>Define authentication and credential; distinguish authentication, identification and authorization; explain why authentication is fundamental.</li>
+<li>Explain how HTTP cookies add state; critique cookie-based authentication; explain why Basic and Digest are mostly historical.</li>
+<li>Design simple challenge–response protocols with freshness; identify replay, reflection, relay and offline-guessing risks.</li>
+<li>Explain how mutual authentication can establish a session key.</li>
+<li>Explain how tickets provide single sign-on, and the KDC and TGS in Kerberos.</li>
+<li>Explain OAuth2 at a high level, and why OIDC should be used for authentication.</li>
+</ul></div>
+
+<h3 id="foundations">Foundations</h3>
+<dl class="defs">
+<dt>Authentication</dt><dd>"Who are you?" — evaluating the authenticity of identity-proving credentials, for some purpose, under some policy (what counts as a good credential).</dd>
+<dt>Credential</dt><dd>Proof of identity.</dd>
+<dt>Identification</dt><dd>Ascertaining who an entity is: check the presented information against <b>all entities the verifier knows</b>; must <b>uniquely</b> identify one ("this is admin02").</dd>
+<dt>Authentication (vs identification)</dt><dd>Check a credential against <b>a single, previously identified entity</b>; doesn't require uniqueness (several admins may share one server password). Usually assumes identification already happened.</dd>
+<dt>Authorization</dt><dd>What the authenticated requester may do: Alice signed in (authN) vs Alice can read this file (authZ); service A sent this vs service A may publish to this queue.</dd>
+</dl>
+<p><b>Why authentication matters:</b> we live in a world of rights, permissions and duties, and authentication establishes identity to obtain them, physically (key cards) and digitally (passwords). <b>Every access-control decision is only as good as the authentication beneath it.</b></p>
+<p><b>Identity is contextual</b> and depends on who evaluates the credential (driver's license, passport, SSN, credit card, signature, password, voice). <b>Bad identity-to-purpose mappings:</b> SSN as a customer identifier; mother's maiden name for recovery; full driver's license or passport scans when only proof of age is needed (leaked age-verification databases). Privacy-preserving designs ask the state a yes/no "over 18?" question instead.</p>
+
+<h3 id="web-authentication">Web authentication</h3>
+<p>Authentication can be client, server or mutual. HTTP has built-in Basic and Digest (client), cookies, and TLS (server and mutual, L11).</p>
+<ul>
+<li><b>HTTP Basic:</b> <code>Authorization: Basic dXNlcjpwYXNz</code> = base64("user:pass") — an <b>encoding, not a hash or encryption</b>, sent on <b>every</b> request. Server replies 401 with a realm; the browser pops up a login dialog.</li>
+<li><b>HTTP is stateless:</b> the server can't tell whether two requests come from the same browser, whether it already authenticated, or which cart they belong to. Better pattern: authenticate once → server creates a session → browser stores a session identifier → later requests carry it → server maps it to trusted server-side state.</li>
+<li><b>Unsafe state identifiers:</b> <code>/login?user=alice</code>, <code>/account?id=1422</code>, sequential session IDs, tokens in URLs, IDs that reveal private data. URLs leak through history, logs, Referer headers, screenshots and shared links.</li>
+<li><b>Cookies</b> add state: <code>Set-Cookie: sid=random; Secure; HttpOnly; SameSite=Lax</code>, returned on later requests. Cookie authentication: primary credential → server session → session cookie → validate the cookie each request. <b>The cookie becomes a bearer credential.</b> Cookies were designed to add state, not to authenticate — many problems come from reusing a technology for something it wasn't built for.</li>
+</ul>
+<div class="ex"><b>Cookie design critique (bob.com).</b> Design 1: after HTTPS login, set a cookie with the <b>hashed username</b>. Broken: a hash is not a secret — anyone computes H("alice") and forges it. Design 2: <b>encrypted username</b>. Can't be forged, but encryption isn't integrity and the ciphertext never changes, so over plain HTTP it is a <b>permanent bearer token</b>: capture once, replay forever. A usable design needs a <b>server secret, an expiration, and integrity</b> — and it must only travel over HTTPS.</div>
+<div class="ex"><b>Cookie sidejacking — Firesheep (2010).</b> Many sites used TLS only for the login form, then sent session cookies over HTTP. Firesheep, a Firefox extension, sniffed cookies on shared Wi-Fi (coffee shops) and let you click to log in as people on Facebook, Twitter, Google. Binding the cookie to the client IP doesn't help: on a shared network the attacker shares the outbound IP. Fix: cookies only over HTTPS (<code>Secure</code> cookies, HSTS).</div>
+<p><b>Freshness</b> is what these designs lack: stale tokens should force re-authentication. Fix with nonces (numbers used once) and timestamps / expiry.</p>
+<p><b>HTTP Digest:</b> Basic and Digest are both challenge–response protocols. Digest's challenge is a <b>nonce</b>, e.g. H(IP ‖ timestamp ‖ k<sub>s</sub>), giving freshness against replay. Response = H( H(name ‖ realm ‖ password) ‖ nonce ‖ H(request) ): authentication, freshness, and integrity of the request. It fixed Basic's cleartext problem but arrived after the web settled on cookie sessions; TLS then made cleartext moot, and in-page login forms are better UX. Both are historical.</p>
+
+<h3 id="authentication-handshakes">Authentication handshakes</h3>
+<p>Threat model: <b>Trudy</b> (intruder, an active attacker like Mallory) sits on the path and can observe, modify, inject and replay in either direction, pretending to be the server to Alice or Alice to the server. Protocols give client, server or mutual authentication, based on a shared secret or public keys. Use a <b>KDF</b> to turn a password into a key, not a bare hash.</p>
+<table class="t">
+<tr><th>Protocol</th><th>Messages</th><th>Weaknesses</th></tr>
+<tr><td>Client auth, shared secret</td><td>A→B "I'm Alice"; B→A nonce; A→B f(K<sub>AB</sub>, nonce)</td><td>Not mutual (Trudy can pose as Bob); hijack after the exchange; <b>offline password guessing</b> if K<sub>AB</sub> comes from a password; theft of Bob's database lets Trudy impersonate Alice</td></tr>
+<tr><td>Variant: B sends E(K<sub>AB</sub>, nonce), A returns nonce</td><td>—</td><td>All of the above, plus Trudy can mount offline guessing without seeing the nonce if it has a pattern (e.g. with a timestamp) — she can just send "I'm Alice" to get a ciphertext</td></tr>
+<tr><td>Client auth, public key</td><td>A→B "I'm Alice"; B→A nonce; A→B Sig(K<sub>A</sub><sup>−</sup>, nonce)</td><td>Bob's database is less risky (only public keys). Still not mutual; hijack afterwards; <b>Trudy can trick Alice into signing something</b> (a "nonce" that's really "pay Trudy $1000") → use a separate key for authentication</td></tr>
+<tr><td>Public-key variant</td><td>B→A E(K<sub>A</sub><sup>+</sup>, nonce); A returns nonce</td><td>Why not have Alice send E(K<sub>B</sub><sup>+</sup>, nonce)? Anyone can encrypt to Bob's public key, so it proves nothing about Alice; Bob must challenge with something only Alice can open</td></tr>
+</table>
+
+<h3 id="mutual-authentication-and-reflection">Mutual authentication and reflection</h3>
+<p>Shared secret, 4 messages: "I'm Alice"; B→A n<sub>1</sub>; A→B f(K, n<sub>1</sub>), n<sub>2</sub>; B→A f(K, n<sub>2</sub>). <b>Optimized to 3:</b> A→B "I'm Alice", n<sub>2</sub>; B→A n<sub>1</sub>, f(K, n<sub>2</sub>); A→B f(K, n<sub>1</sub>). Fewer round trips — but open to reflection.</p>
+<div class="ex"><b>Reflection attack.</b> Trudy (as Alice) sends n<sub>2</sub>; Bob replies n<sub>1</sub>, f(K, n<sub>2</sub>). Trudy can't compute f(K, n<sub>1</sub>), so she opens a <b>second connection</b> sending "I'm Alice, n<sub>1</sub>"; Bob replies n<sub>3</sub>, f(K, n<sub>1</sub>). Trudy returns f(K, n<sub>1</sub>) in the first connection and is accepted. <b>Definition:</b> attacking a challenge–response system that uses the same protocol in both directions.<br>
+<b>Avoid it:</b> Alice and Bob should never do exactly the same thing — different keys per direction (K<sub>A-B</sub> ≠ K<sub>B-A</sub>), different challenges (append "client"/"server" labels), and the <b>initiator proves its identity first</b> (the initiator is more likely the bad guy).</div>
+<div class="ex"><b>Offline password guessing.</b> In the 3-message version Trudy sends n<sub>2</sub> herself and receives f(K, n<sub>2</sub>), a known plaintext/response pair to test password guesses against offline. <b>Countermeasure:</b> make the client demonstrate knowledge first (the 4-message order) before the server returns anything computed with the key.</div>
+<table class="t">
+<tr><th>Attack</th><th>What happens</th><th>Defense</th></tr>
+<tr><td><b>Replay</b></td><td>Reuse old, still-valid traffic</td><td>Nonces, timestamps, session state</td></tr>
+<tr><td><b>Reflection</b></td><td>Mirror the victim's own challenge back at them</td><td>Role asymmetry</td></tr>
+<tr><td><b>Relay</b></td><td>Initiate with both sides and forward messages so they authenticate each other through the attacker</td><td>Out-of-band checks</td></tr>
+<tr><td><b>Offline guessing</b></td><td>Obtain a response to an attacker-chosen challenge, guess passwords offline</td><td>Client proves knowledge first</td></tr>
+</table>
+<ul>
+<li><b>Mutual auth with public keys:</b> A→B "I'm Alice", E(K<sub>B</sub><sup>+</sup>, n<sub>2</sub>); B→A n<sub>2</sub>, E(K<sub>A</sub><sup>+</sup>, n<sub>1</sub>); A→B n<sub>1</sub>. Each must use its own private key, so both are authenticated — but you still need to authenticate the public keys.</li>
+<li><b>Timestamps:</b> A→B f(K, timestamp); B→A f(K, timestamp + 1). Saves messages but needs synchronized clocks; if both used the same timestamp, replay/reflection.</li>
+</ul>
+
+<h3 id="establishing-session-keys">Establishing session keys</h3>
+<ul>
+<li>After shared-secret mutual auth, can E(K<sub>AB</sub>, n<sub>1</sub>) be the session key? <b>No</b> — it crossed the network, Trudy has it. E(K<sub>AB</sub>, n<sub>1</sub>+1)? Ad hoc, no key separation or context binding. <b>Better: K<sub>s</sub> = KDF(K<sub>AB</sub>, "session" ‖ n<sub>1</sub> ‖ n<sub>2</sub>)</b> — unique per run.</li>
+<li><b>Public-key options:</b> Alice sends E(K<sub>B</sub><sup>+</sup>, K<sub>s</sub>) → Trudy may hijack. Add Sig(K<sub>A</sub><sup>−</sup>, E(K<sub>B</sub><sup>+</sup>, K<sub>s</sub>)) → Trudy can save traffic and decrypt after compromising Bob (less severe). Each sends half: E(K<sub>B</sub><sup>+</sup>, R<sub>1</sub>), E(K<sub>A</sub><sup>+</sup>, R<sub>2</sub>), K<sub>s</sub> = R<sub>1</sub> ⊕ R<sub>2</sub> → Trudy must compromise both. <b>Authenticated Diffie–Hellman</b> (A, Sig(K<sub>A</sub><sup>−</sup>, A); B, Sig(K<sub>B</sub><sup>−</sup>, B)) → Trudy can't learn K<sub>s</sub> even after compromising both (forward secrecy), though this simple form is still replayable.</li>
+<li>Deriving the session key from the long-term key alone gives <b>no forward secrecy</b>; authenticated DH is the better answer.</li>
+</ul>
+<div class="sum"><b>Critiquing an authentication protocol:</b> What credential is proven? Who is authenticated to whom? What proves freshness? What identities and roles are bound into the response? Can a transcript be replayed, reflected, relayed or used for offline guessing? What session keys are produced and for what? Formal tools (ProVerif, Tamarin, Noise) have verified TLS, Signal and OAuth — but a proof of a model is not a guarantee that every implementation is secure.</div>
+
+<h3 id="scaling-kdcs-tickets-and-kerberos">Scaling: KDCs, tickets and Kerberos</h3>
+<p>Pairwise shared secrets don't scale: painful onboarding and rotation, hard-to-control compromise scope, too many stored credentials, users re-entering secrets. Large systems add a trusted mediator: <b>mediated authentication</b> (a central service distributes keys/tickets — Kerberos, common in enterprises) or <b>federated identity</b> (an external identity provider authenticates the user — OIDC over OAuth2, common on the web).</p>
+<ul>
+<li><b>KDC (Key Distribution Center):</b> a trusted third party sharing a distinct long-term key with every participant (K<sub>A</sub>, K<sub>B</sub>…). Alice asks for Bob; the KDC generates fresh K<sub>AB</sub> and sends E(K<sub>A</sub>, K<sub>AB</sub>) to Alice and E(K<sub>B</sub>, K<sub>AB</sub>) to Bob. Nobody stores a secret per peer. <b>The KDC is both trust anchor and high-value target: compromise exposes the whole domain.</b></li>
+<li><b>Problems:</b> Trudy may claim to be Alice to the KDC (she must get nothing useful); Alice's messages may reach Bob before the KDC's; the KDC may not be able to reach Bob.</li>
+<li><b>Ticket solution:</b> the KDC gives both copies to Alice; E(K<sub>B</sub>, K<sub>AB</sub>) is a <b>ticket</b> — issued to a client to pass securely to a server, encrypted under the server's key, so the client can relay it but can't read or alter it.</li>
+<li><b>Tickets still need freshness:</b> Trudy can replay [E(K<sub>A</sub>, K<sub>AB</sub>), E(K<sub>B</sub>, K<sub>AB</sub>)]; a compromised old session key makes an old ticket useful again; there's no mutual authentication with K<sub>AB</sub>. The <b>expanded Needham–Schroeder</b> protocol adds nonces (Bob first gives Alice E(K<sub>B</sub>, N<sub>B</sub>) to include) and a nonce challenge (N<sub>2</sub> − 1, N<sub>3</sub>) — know what the freshness checks achieve, not the messages.</li>
+<li><b>Kerberos SSO:</b> split the KDC into the <b>Authentication Server (AS)</b>, which checks the login once (password) and issues a <b>Ticket Granting Ticket (TGT)</b> plus a session key, and the <b>Ticket Granting Server (TGS)</b>, which validates the TGT and issues <b>per-service tickets</b>, each with a fresh client–service session key. The client presents service tickets without re-entering or disclosing its password (TGT valid e.g. ~24 h). A well-formed ticket may still be stale — verify freshness.</li>
+</ul>
+
+<h3 id="federated-identity-oauth2-and-oidc">Federated identity: OAuth2 and OIDC</h3>
+<p><b>The password anti-pattern:</b> giving a photo-printing app your Google password gives it all your authority, the password may be stored or leaked, and revoking one app means changing the password everywhere. Better: delegate limited authority with a <b>scoped, expiring, revocable token</b>.</p>
+<ul>
+<li><b>OAuth2</b> lets a <b>resource owner</b> authorize a <b>client</b> (the app) to access a <b>resource server</b>; the <b>authorization server</b> authenticates the user and issues the token. Flow: app redirects the browser to Google → user logs in there (the password only goes to the identity provider) and approves the scope → Google returns a <b>single-use code</b> via the browser (front channel) → the app exchanges the code for an <b>access token</b> over a back channel (the token never passes through the browser) → the app can read photos and nothing else; tokens expire and each app can be revoked individually.</li>
+<li><b>Getting the flow right isn't enough</b> — checks and what's missing without them: exact redirect-URI match (code delivered to the attacker's URL); single-use, short-lived code (replay from history/logs); PKCE verifier (intercepted code on the device redeemed); <code>state</code> echoed and checked (CSRF login grafting); <code>iss</code> checked, RFC 9207 (mix-up attack); <code>aud</code> checked (token substitution). Several were hardened after formal analysis (Fett, Küsters, Schmitz).</li>
+<li><b>OAuth2 pseudo-authentication attack:</b> sites use OAuth for login by calling /userinfo to ask who owns an access token. Anyone can register an OAuth client, collect real tokens through a normal-looking app, and present one at a different relying party that never checks "was this token issued to me?" — logging in as the victim (Chen et al., CCS 2014).</li>
+<li><b>OpenID Connect</b> adds an authentication layer: <code>scope=openid</code> returns a signed <b>ID Token</b> describing one authentication event — <code>iss</code> and <code>sub</code> (who authenticated and who vouches), <code>aud</code> (intended client, so a token issued to the attacker's app fails at the victim RP), <code>exp</code>, <code>iat</code>, <code>nonce</code> (limit reuse, bind to this login) — plus discovery metadata for endpoints and signing keys.</li>
+</ul>
+<div class="def"><b>OAuth2 vs OIDC:</b> OAuth2 access tokens express <b>delegated authorization</b> ("this client may access X"), not who logged in. OIDC standardizes <b>authentication</b> with a purpose-built ID token and issuer, audience, subject, freshness and validation rules. Before trusting any ticket or token: validate issuer, audience, purpose and freshness.</div>
+<p><b>Critique checklist at scale:</b> trust anchor? who authenticates whom? which token/ticket/assertion is accepted? what proves freshness? what audience/service is bound? what happens if a KDC, IdP, ticket, token or service key is stolen?</p>
+<div class="qs" data-lec="L08"></div>
+</section>
+<nav class="pager" aria-label="Lecture pages"><a rel="prev" href="L07.html"><span class="lab">← Lecture 07</span>Key Management</a><a rel="next" class="next" href="L09.html"><span class="lab">Lecture 09 →</span>User Authentication</a></nav>
+</main>
+</div>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
